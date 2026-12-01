@@ -25,6 +25,10 @@ export const tileSize = (bodyColumns: number, bodyRows: number): TileSize => {
   return { width: height * CELL_ASPECT, height }
 }
 
+/** Columns the whole board takes: four tiles, the gaps between them and its frame. */
+export const boardWidth = (tile: TileSize): number =>
+  SIZE * tile.width + (SIZE + 1) * TILE_GAP.columns
+
 type Font = {
   rows: number
   digitWidth: number

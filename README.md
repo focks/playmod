@@ -10,7 +10,7 @@ Square, adaptively sized tiles in the original game's colors with large digits. 
 
 | Key | Action |
 | --- | --- |
-| `w` `a` `s` `d` | Move up, left, down, right |
+| Arrow keys, or `w` `a` `s` `d` | Move up, left, down, right |
 | `h` (💡 Hint) | Ask Claude for the next move |
 | `n` | New game |
 
@@ -20,10 +20,10 @@ Classic Tetris with the 7 classic piece colors, a ghost piece, a next-piece prev
 
 | Key | Action |
 | --- | --- |
-| `a` `d` | Move left, right |
-| `w` | Rotate |
-| `s` | Soft drop |
-| `x` | Hard drop |
+| `←` `→`, or `a` `d` | Move left, right |
+| `↑`, or `w` | Rotate |
+| `↓`, or `s` | Soft drop |
+| Space, or `x` | Hard drop |
 | `p` | Pause |
 | `n` | New game |
 
@@ -78,7 +78,7 @@ claude --plugin-dir ./skills/playmod-games
 1. Start a new Claude Code session. Mods load when a session starts, so a session that was open during the install does not have them.
 2. Check that the mod loaded: `claude plugin list` should show `playmod@skills-dir` with `Status: loaded`. If it is missing, check the folder exists: `ls ~/.claude/skills/playmod-games/.claude-plugin/plugin.json` (or `.claude/skills/playmod-games/` in the project for a project install).
 3. Install for Claude Code: pass `-a claude-code` to `npx skills add`. Without `-g`, the install belongs to the current project only, and Claude Code loads it after you trust that folder.
-4. Update Claude Code (`claude update`). playmod needs a build that runs mods (function-hook plugins); it is tested on Claude Code 2.1.330 and 2.1.333.
+4. Check `claude --version`: playmod needs 2.1.333 or newer. On an older build the log in step 5 shows `"ui.key" is not an event`. Update with `claude update`, or `npm install -g @anthropic-ai/claude-code@latest`.
 5. Start Claude Code with `claude --debug-file /tmp/claude.log`, then `grep playmod /tmp/claude.log`: lines ending `/playmod listed`, `/2048 listed` and `/tetris listed` mean the commands registered; any other playmod line says why it did not.
 
 ### Uninstall
@@ -97,7 +97,7 @@ If Claude cannot answer, a built-in two-ply expectimax search picks the move ins
 
 ## Requirements
 
-A Claude Code build that runs mods (function-hook plugins). Tested on 2.1.330 (stable) and 2.1.333.
+Claude Code 2.1.333 or newer. Older builds, 2.1.330 (stable) included, have no key event for the arrow keys and refuse the mod. Update with `claude update`, or `npm install -g @anthropic-ai/claude-code@latest`, and check with `claude --version`.
 
 ## Development
 

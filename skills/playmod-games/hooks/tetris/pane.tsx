@@ -4,6 +4,8 @@ import type { EngineInterface, On } from 'claude-code'
 import type { Tetris } from '../../types'
 import {
   cellScale,
+  PANEL_GAP,
+  panelWidth,
   COLUMNS,
   cryptoRandom,
   gravityMs,
@@ -13,10 +15,12 @@ import {
   newTetris,
   ROWS,
   rotate,
+  rowWidth,
   softDrop,
   tick,
   togglePause,
 } from './game'
+import { centeredWidth } from '../layout'
 import { BOARD_COLOR, boardColors, PREVIEW_COLUMNS, previewColors } from './look'
 
 export const PANE_TETRIS = 'playmod-tetris'
@@ -123,7 +127,7 @@ const statusLine = (game: Tetris, isFocused: boolean) => {
   if (!isFocused) {
     return { text: 'Focus this pane to play; the game waits meanwhile.', dimColor: true } as const
   }
-  return { text: 'a d move, w rotates, s drops a row, x drops, p pauses.', dimColor: true } as const
+  return { text: 'Arrows or a d w s move, space or x drops, p pauses.', dimColor: true } as const
 }
 
 /** Adds the /tetris command and starts the gravity timer; run at session start. */
@@ -142,7 +146,7 @@ export async function openTetris($: EngineInterface): Promise<{ text: string }> 
   const { isPlaced } = await openPane($)
   return {
     text: isPlaced
-      ? 'Tetris is open: a d to move, w to rotate, s or x to drop, p to pause, n for a new game.'
+      ? 'Tetris is open: arrows or a d w s to move, space or x to drop, p to pause, n for a new game.'
       : 'The Tetris pane could not be placed on this surface.',
   }
 }
@@ -169,7 +173,12 @@ export function registerTetris(on: On): void {
 
     return (
       <Box flexDirection="column" gap={1}>
-        <Box flexDirection="row" gap={2}>
+        <Box
+          flexDirection="row"
+          gap={PANEL_GAP}
+          alignSelf="center"
+          width={centeredWidth(rowWidth(k), e.props.bodyColumns)}
+        >
           <Box flexDirection="column" alignSelf="flex-start" backgroundColor={BOARD_COLOR}>
             {Array.from({ length: ROWS }, (_, r) => (
               <Box flexDirection="row">
@@ -180,7 +189,7 @@ export function registerTetris(on: On): void {
             ))}
           </Box>
 
-          <Box flexDirection="column" alignSelf="flex-start">
+          <Box flexDirection="column" alignSelf="flex-start" width={panelWidth(k)}>
             <Text bold>Score {game.score}</Text>
             <Text>Lines {game.lines}</Text>
             <Text>Level {game.level}</Text>

@@ -231,9 +231,28 @@ export const togglePause = (game: Tetris): Tetris =>
 /** Milliseconds between gravity steps at a level: 1000 down to 100. */
 export const gravityMs = (level: number): number => Math.max(100, 1000 - (level - 1) * 100)
 
+// Rows the pane spends on everything but the board: the status line, the two
+// rows of buttons and the gaps between them.
+const CHROME_ROWS = 8
+// Columns between the board and the side panel.
+export const PANEL_GAP = 2
+// The side panel's narrowest width: room for "Score 999999".
+const PANEL_MIN_WIDTH = 12
+
+/** The side panel's width at cell size k: fixed, so the board never shifts as the score grows. */
+export const panelWidth = (k: number): number => Math.max(PANEL_MIN_WIDTH, 4 * 2 * k)
+
+/** Columns the board and side panel take together at cell size k. */
+export const rowWidth = (k: number): number => COLUMNS * 2 * k + PANEL_GAP + panelWidth(k)
+
 /**
  * Cell size multiplier: a board cell is `2 * k` columns by `k` rows, the
  * largest k that fits the board (20 rows) and the side panel in the body.
  */
-export const cellScale = (bodyColumns: number, bodyRows: number): number =>
-  Math.max(1, Math.min(Math.floor((bodyRows - 8) / 20), Math.floor((bodyColumns - 16) / 20)))
+export function cellScale(bodyColumns: number, bodyRows: number): number {
+  let k = Math.max(1, Math.floor((bodyRows - CHROME_ROWS) / ROWS))
+  while (k > 1 && rowWidth(k) > bodyColumns) {
+    k -= 1
+  }
+  return k
+}

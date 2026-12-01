@@ -4,7 +4,8 @@ import type { EngineInterface, On } from 'claude-code'
 import type { Direction, Game, Hint } from '../../types'
 import { cellsKey, cryptoRandom, newGame, play, SIZE } from './game'
 import { askForHint } from './hint'
-import { BOARD_COLOR, numberArt, TILE_GAP, tileColor, tileSize } from './tile'
+import { centeredWidth } from '../layout'
+import { BOARD_COLOR, boardWidth, numberArt, TILE_GAP, tileColor, tileSize } from './tile'
 
 export const PANE_2048 = 'playmod-2048'
 const PANE = PANE_2048
@@ -132,7 +133,7 @@ export async function open2048($: EngineInterface): Promise<{ text: string }> {
   const { isPlaced } = await openPane($)
   return {
     text: isPlaced
-      ? '2048 is open: w a s d to move, h for a hint from Claude, n for a new game.'
+      ? '2048 is open: arrow keys or w a s d to move, h for a hint from Claude, n for a new game.'
       : 'The 2048 pane could not be placed on this surface.',
   }
 }
@@ -161,7 +162,9 @@ export function register2048(on: On): void {
 
         <Box
           flexDirection="column"
-          alignSelf="flex-start"
+          alignSelf="center"
+          alignItems="center"
+          width={centeredWidth(boardWidth(tile), e.props.bodyColumns)}
           backgroundColor={BOARD_COLOR}
           paddingX={TILE_GAP.columns}
           paddingY={TILE_GAP.rows}

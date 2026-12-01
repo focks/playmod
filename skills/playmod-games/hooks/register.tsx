@@ -1,6 +1,7 @@
 import type { Register } from 'claude-code'
 
 import { open2048, register2048, start2048 } from './g2048/pane'
+import { registerKeys } from './keys'
 import { openTetris, registerTetris, startTetris } from './tetris/pane'
 
 const COMMAND = 'playmod'
@@ -19,6 +20,7 @@ const listing = (lead: string): string =>
 export const register: Register = on => {
   register2048(on)
   registerTetris(on)
+  registerKeys(on)
 
   on('session.start', async ($, e, next) => {
     await start2048($)

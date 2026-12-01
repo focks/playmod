@@ -173,7 +173,7 @@ test('the status line follows focus and the game ending', async ($, on) => {
   await away.unmount()
 
   const ui = await mount('terminal')
-  expect(await text(ui, /^a d move, w rotates/)).toBeDefined()
+  expect(await text(ui, /^Arrows or a d w s/)).toBeDefined()
   for (let i = 0; i < 40 && (await text(ui, /^Game over/)) === undefined; i += 1) {
     await ui.press({ key: 'drop' })
   }

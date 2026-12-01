@@ -1,0 +1,48 @@
+import type { On } from 'claude-code'
+
+import type { Direction, Tetris } from '../types'
+import { DIRECTIONS } from './g2048/game'
+import { move, PANE_2048 } from './g2048/pane'
+import { cryptoRandom, hardDrop, moveLeft, moveRight, rotate, softDrop } from './tetris/game'
+import type { Random } from './tetris/game'
+import { act, PANE_TETRIS } from './tetris/pane'
+
+const TETRIS_KEYS: Record<string, (game: Tetris, random: Random) => Tetris> = {
+  left: moveLeft,
+  right: moveRight,
+  up: rotate,
+  down: softDrop,
+  space: hardDrop,
+}
+
+/**
+ * Arrow keys (and space in Tetris) play while a game's pane has the keyboard.
+ * Taking them also stops Left from leaving the pane. With a modifier held, a
+ * key keeps its usual meaning. Needs a Claude Code build with the `ui.key`
+ * event (2.1.333 or newer).
+ *
+ * A key left unanswered for 50 ms goes on to the engine (Left opens the
+ * session switcher), so each hook takes the key at once and the move runs
+ * just after, unawaited.
+ */
+export function registerKeys(on: On): void {
+  for (const dir of DIRECTIONS) {
+    on('ui.key', { component: 'Pane', requestId: PANE_2048, key: dir }, async ($, e, next) => {
+      if (e.ctrl || e.shift || e.meta) {
+        return next(e)
+      }
+      void move($, dir satisfies Direction).catch(() => undefined)
+      return {}
+    })
+  }
+
+  for (const [key, change] of Object.entries(TETRIS_KEYS)) {
+    on('ui.key', { component: 'Pane', requestId: PANE_TETRIS, key }, async ($, e, next) => {
+      if (e.ctrl || e.shift || e.meta) {
+        return next(e)
+      }
+      void act($, game => change(game, cryptoRandom)).catch(() => undefined)
+      return {}
+    })
+  }
+}

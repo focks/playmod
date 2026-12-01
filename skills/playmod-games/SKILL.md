@@ -23,12 +23,12 @@ playmod adds small games that open in a pane beside the chat.
 ## Controls
 
 2048:
-- `w` `a` `s` `d` move the tiles
+- Arrow keys or `w` `a` `s` `d` move the tiles
 - `h` asks Claude for the next best move (counts toward usage)
 - `n` starts a new game
 
 Tetris:
-- `a` `d` move, `w` rotates, `s` soft drops, `x` hard drops
+- `←` `→` (or `a` `d`) move, `↑` (`w`) rotates, `↓` (`s`) soft drops, space (`x`) hard drops
 - `p` pauses, `n` starts a new game
 - The game waits while the pane does not have focus
 
@@ -36,7 +36,7 @@ Best scores are kept across sessions.
 
 ## If a command is missing
 
-Mods load at session start. If `/playmod` is not available right after installing, the person needs to start a new Claude Code session. Install commands:
+Mods load at session start. If `/playmod` is not available right after installing, the person needs to start a new Claude Code session. playmod needs Claude Code 2.1.333 or newer (`claude --version`; update with `claude update`). Install commands:
 
 - `npx skills add focks/playmod -g -a claude-code` (all projects)
 - `npx skills add focks/playmod -a claude-code` (current project)
