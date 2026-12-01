@@ -1,0 +1,9 @@
+.DS_Store
+node_modules/
+*.log
+skills/playmod/.claude-plugin/types/
+.claude/
+*~
+*.swp
+.idea/
+.vscode/

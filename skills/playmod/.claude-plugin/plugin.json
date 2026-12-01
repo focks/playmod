@@ -1,0 +1,11 @@
+{
+  "name": "playmod",
+  "version": "0.1.0",
+  "description": "Play 2048 and Tetris in a pane beside the chat; in 2048 a bulb button asks Claude for the next best move",
+  "author": { "name": "focks", "url": "https://github.com/focks" },
+  "homepage": "https://github.com/focks/playmod",
+  "repository": "https://github.com/focks/playmod",
+  "license": "MIT",
+  "keywords": ["game", "2048", "tetris", "mod", "pane"],
+  "types": "./types/index.d.ts"
+}
