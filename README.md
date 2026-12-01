@@ -1,6 +1,6 @@
 # play
 
-Small games for Claude Code, played in a pane beside the chat. Type `/play 2048`, `/play tetris`, `/play snake`, `/play sudoku`, `/play bounce` or `/play pong` and play while Claude works. Each game also has a short command: `/2048`, `/tetris`, `/snake`, `/sudoku`, `/bounce` and `/pong`.
+Small games for Claude Code, played in a pane beside the chat. Type `/play 2048`, `/play tetris`, `/play snake`, `/play sudoku`, `/play bounce`, `/play pong` or `/play tictactoe` and play while Claude works. Each game also has a short command: `/2048`, `/tetris`, `/snake`, `/sudoku`, `/bounce`, `/pong` and `/tictactoe` (or `/ttt`).
 
 ## Games
 
@@ -59,6 +59,19 @@ Pong against the computer. Move your paddle on the left with the arrow keys and 
 | `↑` `↓`, or `w` `s` | Move your paddle up, down |
 | Space, or `e` | Serve the ball |
 | `p` | Pause or resume |
+| `n` | New game |
+
+### `/play tictactoe` (or `/tictactoe`, `/ttt`)
+
+Three in a row against the computer, on a 3×3 board with large block marks that scale with the pane. You play X and move first; swap sides and the computer opens as X. On Hard the computer plays perfectly, so the best you can do is draw; on Easy it plays a random cell about 60% of the time. A keypad of buttons 1 to 9 places a mark directly, laid out like a number pad with 1 at the top left. The winning line turns green, and your wins, losses and draws are kept across sessions.
+
+| Key | Action |
+| --- | --- |
+| Arrow keys, or `w` `a` `s` `d` | Choose the cell above, left, below, right |
+| Enter, Space, or `e` | Place your mark on the chosen cell |
+| `1` to `9` | Place your mark directly, in keypad order |
+| `l` | Switch between Easy and Hard |
+| `x` | Swap sides and start a new game |
 | `n` | New game |
 
 ### `/play sudoku` (or `/sudoku`)
@@ -132,7 +145,7 @@ The plugin is now named `play`, and its skill folder is `play-games`. Remove the
 2. Check that the mod loaded: `claude plugin list` should show `play@skills-dir` with `Status: loaded`. If it is missing, check the folder exists: `ls ~/.claude/skills/play-games/.claude-plugin/plugin.json` (or `.claude/skills/play-games/` in the project for a project install).
 3. Install for Claude Code: pass `-a claude-code` to `npx skills add`. Without `-g`, the install belongs to the current project only, and Claude Code loads it after you trust that folder.
 4. Check `claude --version`: play needs 2.1.333 or newer. On an older build the log in step 5 shows `"ui.key" is not an event`. Update with `claude update`, or `npm install -g @anthropic-ai/claude-code@latest`.
-5. Start Claude Code with `claude --debug-file /tmp/claude.log`, then `grep play /tmp/claude.log`: lines ending `/play listed`, `/2048 listed`, `/tetris listed`, `/snake listed`, `/sudoku listed`, `/bounce listed` and `/pong listed` mean the commands registered; any other play line says why it did not.
+5. Start Claude Code with `claude --debug-file /tmp/claude.log`, then `grep play /tmp/claude.log`: lines ending `/play listed`, `/2048 listed`, `/tetris listed`, `/snake listed`, `/sudoku listed`, `/bounce listed`, `/pong listed` and `/tictactoe listed` mean the commands registered; any other play line says why it did not.
 
 ### Uninstall
 

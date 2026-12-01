@@ -103,6 +103,24 @@ export type Sudoku = {
   isComplete: boolean
 }
 
+export type Mark = 'X' | 'O'
+
+export type TicTacToe = {
+  /** Nine cells, row by row from the top; '' is empty. */
+  cells: readonly ('' | Mark)[]
+  /** Index of the highlighted cell. */
+  cursor: number
+  turn: Mark
+  /** The mark the person plays; X always moves first. */
+  player: Mark
+  level: 'easy' | 'hard'
+  winner: Mark | 'draw' | null
+  /** The winning three cells, else empty. */
+  line: readonly number[]
+  /** Games finished, kept across sessions. */
+  tally: { wins: number; losses: number; draws: number }
+}
+
 declare module 'claude-code' {
   interface PluginState {
     play: {
@@ -113,6 +131,7 @@ declare module 'claude-code' {
       bounce: Shaped<Bounce>
       pong: Shaped<Pong>
       sudoku: Shaped<Sudoku>
+      tictactoe: Shaped<TicTacToe>
     }
   }
 }

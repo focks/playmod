@@ -66,7 +66,7 @@ async function started() {
   const game = capture(on => register(on, {} as never))
   const next = async () => ({}) as Record<string, never>
   await game.get('session.start::')?.(engine.$, { cwd: '/' }, next)
-  for (const command of ['tetris', 'snake', 'sudoku', 'bounce', 'pong']) {
+  for (const command of ['tetris', 'snake', 'sudoku', 'bounce', 'pong', 'tictactoe']) {
     await game.get(`command.run:${command}:`)?.(engine.$, { command, args: '' }, next)
   }
   return engine
@@ -101,6 +101,12 @@ test('the arrow keys and space each have a hook on their pane', () => {
     'ui.key:play-tetris:right',
     'ui.key:play-tetris:space',
     'ui.key:play-tetris:up',
+    'ui.key:play-tictactoe:down',
+    'ui.key:play-tictactoe:left',
+    'ui.key:play-tictactoe:return',
+    'ui.key:play-tictactoe:right',
+    'ui.key:play-tictactoe:space',
+    'ui.key:play-tictactoe:up',
   ])
 })
 
@@ -169,6 +175,50 @@ test('arrows steer Snake and move the Sudoku cursor; Backspace erases', async ()
   expect(await press('play-sudoku', 'backspace')).toEqual({})
   await settle()
   expect((read('sudoku').cells as number[])[open]).toBe(0)
+})
+
+test('arrows move the Tic-tac-toe cursor and Enter or Space places a mark', async () => {
+  const { $, values } = await started()
+  const keys = capture(registerKeys)
+  let passedOn = 0
+  const next = async () => {
+    passedOn += 1
+    return {}
+  }
+  const press = (key: string, extra: Record<string, unknown> = {}) =>
+    keys.get(`ui.key:play-tictactoe:${key}`)?.($, { key, component: 'Pane', requestId: 'play-tictactoe', ...extra }, next)
+  const read = () =>
+    (values.get('play/tictactoe')?.value as { value: { cursor: number; cells: string[] } }).value
+
+  expect(read().cursor).toBe(4)
+  expect(await press('up')).toEqual({})
+  await settle()
+  expect(read().cursor).toBe(1)
+  expect(await press('left')).toEqual({})
+  await settle()
+  expect(read().cursor).toBe(0)
+  expect(await press('right')).toEqual({})
+  expect(await press('down')).toEqual({})
+  await settle()
+  expect(read().cursor).toBe(4)
+
+  expect(await press('return')).toEqual({})
+  await settle()
+  expect(read().cells[4]).toBe('X')
+  expect(read().cells.filter(c => c === 'O')).toHaveLength(1)
+
+  const free = read().cells.indexOf('')
+  expect(await press('left')).toEqual({})
+  await settle()
+  const before = JSON.stringify(read())
+  expect(await press('space', { ctrl: true })).toBeDefined()
+  await settle()
+  expect(passedOn).toBe(1)
+  expect(JSON.stringify(read())).toBe(before)
+  expect(await press('space')).toEqual({})
+  await settle()
+  expect(read().cells.filter(c => c === 'X')).toHaveLength(2)
+  expect(free).toBeGreaterThanOrEqual(0)
 })
 
 test('Left and Right move the Bounce paddle; Space and Up launch the ball', async () => {

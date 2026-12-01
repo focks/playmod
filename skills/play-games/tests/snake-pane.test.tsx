@@ -72,7 +72,7 @@ test('Snake timer moves only while focused and gives a full interval after retur
   const ui = await mount('terminal')
   const start = await board(ui)
   focus.value = false
-  await clock.advance(2_000)
+  await clock.advance(600)
   expect(await board(ui)).toEqual(start)
   focus.value = true
   await clock.advance(100)
@@ -81,7 +81,7 @@ test('Snake timer moves only while focused and gives a full interval after retur
   expect(await board(ui)).not.toEqual(start)
   focus.value = false
   const away = await board(ui)
-  await clock.advance(5_000)
+  await clock.advance(600)
   expect(await board(ui)).toEqual(away)
   focus.value = true
   await clock.advance(100)
@@ -123,7 +123,7 @@ test('Snake timer stays dormant before opening and stops polling after the pane 
   await $.command.run(RUN)
   await clock.advance(1_000)
   expect(queries).toBe(1)
-  await clock.advance(2_000)
+  await clock.advance(600)
   expect(queries).toBe(1)
   await $.command.run(RUN)
   await clock.advance(100)

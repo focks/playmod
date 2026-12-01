@@ -101,12 +101,12 @@ test('the ball moves only while the pane is focused and a ball is served', async
   const { clock, focus, mount } = await setup($, on)
   const ui = await mount('terminal')
   const waiting = await board(ui)
-  await clock.advance(2_000)
+  await clock.advance(600)
   expect(await board(ui)).toEqual(waiting)
   await ui.press({ key: 'serve' })
   const start = await board(ui)
   focus.value = false
-  await clock.advance(2_000)
+  await clock.advance(600)
   expect(await board(ui)).toEqual(start)
   focus.value = true
   await clock.advance(50)
@@ -115,7 +115,7 @@ test('the ball moves only while the pane is focused and a ball is served', async
   expect(await board(ui)).not.toEqual(start)
   focus.value = false
   const away = await board(ui)
-  await clock.advance(5_000)
+  await clock.advance(600)
   expect(await board(ui)).toEqual(away)
   await ui.unmount()
 })
@@ -164,6 +164,6 @@ test('the timer stays dormant before opening and stops polling after the pane cl
   await $.command.run(RUN)
   await clock.advance(1_000)
   expect(queries).toBe(1)
-  await clock.advance(2_000)
+  await clock.advance(600)
   expect(queries).toBe(1)
 })

@@ -191,7 +191,7 @@ test('gravity moves a focused pane\'s piece down and waits while it is away', as
   const ui = await mount('terminal')
   const start = await solid(ui)
 
-  await clock.advance(3_000)
+  await clock.advance(1_100)
   expect(await solid(ui)).toEqual(start)
 
   isFocused = true

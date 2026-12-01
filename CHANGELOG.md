@@ -2,6 +2,7 @@
 
 ## 0.2.0
 
+- Add `/tictactoe` (`/ttt`): three in a row against an easy or unbeatable computer, large marks, keypad and arrow controls, and a win, loss and draw tally kept across sessions.
 - Add `/pong`: rally against a beatable computer paddle, first to 7, with arrow keys, serving, pause, and games won kept across sessions.
 - Add `/bounce`: a brick breaker with a paddle, five rows of bricks, three lives, faster levels, arrow keys, and a saved best score.
 - Arrow keys play Snake and Sudoku too, so Left no longer leaves their panes for the session switcher; Backspace and Delete erase in Sudoku.

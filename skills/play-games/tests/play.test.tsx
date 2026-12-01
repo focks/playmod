@@ -26,15 +26,19 @@ async function start($: Engine, on: On, refuse: readonly string[] = []) {
   return registered
 }
 
-test('/play opens all six games', async ($, on) => {
+test('/play opens all seven games', async ($, on) => {
   const registered = await start($, on)
-  expect([...registered].sort()).toEqual(['2048', 'bounce', 'play', 'pong', 'snake', 'sudoku', 'tetris'])
+  expect([...registered].sort()).toEqual(['2048', 'bounce', 'play', 'pong', 'snake', 'sudoku', 'tetris', 'tictactoe'])
 
   expect((await $.command.run(run('2048'))).text).toContain('2048 is open')
   expect((await $.command.run(run('  Tetris '))).text).toContain('Tetris is open')
   expect((await $.command.run(run('snake'))).text).toContain('Snake is open')
   expect((await $.command.run(run('  SUDOKU '))).text).toContain('Sudoku is open')
   expect((await $.command.run(run(' Bounce '))).text).toContain('Bounce is open')
+  expect((await $.command.run(run('pong'))).text).toContain('Pong is open')
+  for (const name of ['tictactoe', ' TTT ', 'tic-tac-toe']) {
+    expect((await $.command.run(run(name))).text).toContain('Tic-tac-toe is open')
+  }
 })
 
 test('/play alone, or with an unknown game, lists the games', async ($, on) => {
@@ -46,10 +50,11 @@ test('/play alone, or with an unknown game, lists the games', async ($, on) => {
   expect(listing).toContain('/play sudoku')
   expect(listing).toContain('/play bounce')
   expect(listing).toContain('/play pong')
+  expect(listing).toContain('/play tictactoe')
   expect((await $.command.run(run('chess'))).text).toMatch(/^No game called "chess"/)
 })
 
 test('all game commands still register when /play is taken', async ($, on) => {
   const registered = await start($, on, ['play'])
-  expect([...registered].sort()).toEqual(['2048', 'bounce', 'pong', 'snake', 'sudoku', 'tetris'])
+  expect([...registered].sort()).toEqual(['2048', 'bounce', 'pong', 'snake', 'sudoku', 'tetris', 'tictactoe'])
 })

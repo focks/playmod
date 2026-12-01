@@ -10,8 +10,9 @@ import { launchBall, nudgePaddle, PANE_BOUNCE } from './bounce/pane'
 import { nudgePlayer, PANE_PONG, servePong } from './pong/pane'
 import { PANE_SNAKE, steerSnake } from './snake/pane'
 import { enterNumber, moveCursor, PANE_SUDOKU } from './sudoku/pane'
+import { moveMark, PANE_TICTACTOE, placeAtCursor } from './tictactoe/pane'
 
-// Sudoku moves the selected cell one step: [row, column].
+// Sudoku and Tic-tac-toe move their cursor one step: [row, column].
 const SUDOKU_STEPS: Record<Direction, readonly [number, number]> = {
   up: [-1, 0],
   down: [1, 0],
@@ -129,4 +130,26 @@ export function registerKeys(on: On): void {
     void servePong($).catch(() => undefined)
     return {}
   })
+
+  // Tic-tac-toe: arrows move the cursor; Enter and Space place a mark.
+  for (const dir of DIRECTIONS) {
+    const [row, col] = SUDOKU_STEPS[dir]
+    on('ui.key', { component: 'Pane', requestId: PANE_TICTACTOE, key: dir }, async ($, e, next) => {
+      if (e.ctrl || e.shift || e.meta) {
+        return next(e)
+      }
+      void moveMark($, row, col).catch(() => undefined)
+      return {}
+    })
+  }
+
+  for (const key of ['return', 'space']) {
+    on('ui.key', { component: 'Pane', requestId: PANE_TICTACTOE, key }, async ($, e, next) => {
+      if (e.ctrl || e.shift || e.meta) {
+        return next(e)
+      }
+      void placeAtCursor($).catch(() => undefined)
+      return {}
+    })
+  }
 }

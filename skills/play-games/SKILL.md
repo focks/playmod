@@ -1,6 +1,6 @@
 ---
 name: play-games
-description: Use when the user wants to play a game in Claude Code such as 2048, Tetris, Snake, Sudoku, Bounce or Pong, or asks how to start one.
+description: Use when the user wants to play a game in Claude Code such as 2048, Tetris, Snake, Sudoku, Bounce, Pong or tic-tac-toe, or asks how to start one.
 ---
 
 # play
@@ -17,6 +17,7 @@ play adds small games that open in a pane beside the chat.
 | `/play sudoku` or `/sudoku` | Unique Sudoku puzzles, pencil notes and local hints |
 | `/play bounce` or `/bounce` | Brick breaker with a paddle, three lives and faster levels |
 | `/play pong` or `/pong` | Pong against a beatable computer paddle, first to 7 |
+| `/play tictactoe`, `/tictactoe` or `/ttt` | Tic-tac-toe against the computer, easy or unbeatable |
 | `/play` | Lists the games |
 
 ## How to help
@@ -60,7 +61,12 @@ Pong:
 - `p` pauses, `n` starts a new game; first to 7 wins
 - The game waits while the pane does not have focus
 
-Best scores for 2048, Tetris, Snake and Bounce, and the games won in Pong, are kept across sessions.
+Tic-tac-toe:
+- Arrow keys or `w` `a` `s` `d` choose a cell; Enter, Space or `e` places your mark
+- `1` to `9` place directly, in keypad order (1 is the top left)
+- `l` switches between Easy and Hard; `x` swaps sides (the computer then opens as X); `n` starts a new game
+
+Best scores for 2048, Tetris, Snake and Bounce, the games won in Pong, and the wins, losses and draws in Tic-tac-toe are kept across sessions.
 
 ## If a command is missing
 

@@ -7,6 +7,7 @@ import { openSnake, registerSnake, startSnake } from './snake/pane'
 import { openBounce, registerBounce, startBounce } from './bounce/pane'
 import { openPong, registerPong, startPong } from './pong/pane'
 import { openSudoku, registerSudoku, startSudoku } from './sudoku/pane'
+import { openTicTacToe, registerTicTacToe, startTicTacToe } from './tictactoe/pane'
 
 const COMMAND = 'play'
 const GAMES: readonly { name: string; about: string }[] = [
@@ -16,6 +17,7 @@ const GAMES: readonly { name: string; about: string }[] = [
   { name: 'sudoku', about: 'solve a unique puzzle with pencil notes and local hints' },
   { name: 'bounce', about: 'bounce the ball off your paddle and break every brick' },
   { name: 'pong', about: 'rally against the computer; first to 7 wins' },
+  { name: 'tictactoe', about: 'three in a row against the computer, easy or unbeatable' },
 ]
 
 const listing = (lead: string): string =>
@@ -23,7 +25,7 @@ const listing = (lead: string): string =>
 
 /**
  * play: small games in a pane beside the chat. `/play <game>` opens one,
- * and each game also has a command of its own (`/2048`, `/tetris`, `/snake`, `/sudoku`, `/bounce`, `/pong`).
+ * and each game also has a command of its own (`/2048`, `/tetris`, `/snake`, `/sudoku`, `/bounce`, `/pong`, `/tictactoe`).
  */
 export const register: Register = on => {
   register2048(on)
@@ -33,6 +35,7 @@ export const register: Register = on => {
   registerSudoku(on)
   registerBounce(on)
   registerPong(on)
+  registerTicTacToe(on)
 
   on('session.start', async ($, e, next) => {
     await start2048($)
@@ -41,12 +44,13 @@ export const register: Register = on => {
     await startSudoku($)
     await startBounce($)
     await startPong($)
+    await startTicTacToe($)
     // Registered last and guarded: a command or skill that already holds the
     // name refuses it, and the individual game commands must still be there.
     try {
       await $.command.register({
         name: COMMAND,
-        description: 'Play a game in a pane beside the chat: 2048, Tetris, Snake, Sudoku, Bounce or Pong',
+        description: 'Play a game in a pane beside the chat: 2048, Tetris, Snake, Sudoku, Bounce, Pong or tic-tac-toe',
         argumentHint: GAMES.map(game => game.name).join(' | '),
       })
     } catch {
@@ -74,6 +78,9 @@ export const register: Register = on => {
     }
     if (game === 'pong') {
       return openPong($)
+    }
+    if (game === 'tictactoe' || game === 'ttt' || game === 'tic-tac-toe') {
+      return openTicTacToe($)
     }
     return { text: listing(game === '' ? 'play games:' : `No game called "${game}". play games:`) }
   }).catch(() => ({ text: listing('play could not open that game. Try again:') }))
