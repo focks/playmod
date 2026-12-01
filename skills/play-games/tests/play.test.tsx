@@ -4,7 +4,7 @@ import type { On } from 'claude-code'
 
 const run = (args: string) =>
   ({
-    command: 'playmod',
+    command: 'play',
     args,
     origin: { kind: 'composer' },
     presentation: { isFullscreen: true, columns: 120 },
@@ -26,23 +26,27 @@ async function start($: Engine, on: On, refuse: readonly string[] = []) {
   return registered
 }
 
-test('/playmod 2048 and /playmod tetris open the games', async ($, on) => {
+test('/play opens all four games', async ($, on) => {
   const registered = await start($, on)
-  expect([...registered].sort()).toEqual(['2048', 'playmod', 'tetris'])
+  expect([...registered].sort()).toEqual(['2048', 'play', 'snake', 'sudoku', 'tetris'])
 
   expect((await $.command.run(run('2048'))).text).toContain('2048 is open')
   expect((await $.command.run(run('  Tetris '))).text).toContain('Tetris is open')
+  expect((await $.command.run(run('snake'))).text).toContain('Snake is open')
+  expect((await $.command.run(run('  SUDOKU '))).text).toContain('Sudoku is open')
 })
 
-test('/playmod alone, or with an unknown game, lists the games', async ($, on) => {
+test('/play alone, or with an unknown game, lists the games', async ($, on) => {
   await start($, on)
   const listing = (await $.command.run(run(''))).text
-  expect(listing).toContain('/playmod 2048')
-  expect(listing).toContain('/playmod tetris')
+  expect(listing).toContain('/play 2048')
+  expect(listing).toContain('/play tetris')
+  expect(listing).toContain('/play snake')
+  expect(listing).toContain('/play sudoku')
   expect((await $.command.run(run('chess'))).text).toMatch(/^No game called "chess"/)
 })
 
-test('/2048 and /tetris still register when /playmod is taken', async ($, on) => {
-  const registered = await start($, on, ['playmod'])
-  expect([...registered].sort()).toEqual(['2048', 'tetris'])
+test('all game commands still register when /play is taken', async ($, on) => {
+  const registered = await start($, on, ['play'])
+  expect([...registered].sort()).toEqual(['2048', 'snake', 'sudoku', 'tetris'])
 })

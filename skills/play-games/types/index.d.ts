@@ -1,6 +1,6 @@
 export type Direction = 'up' | 'down' | 'left' | 'right'
 
-/** A 4x4 board, row by row; 0 is an empty cell. */
+/** Board cells in row-major order; 0 is an empty cell. */
 export type Cells = readonly number[]
 
 export type Game = {
@@ -44,12 +44,39 @@ export type Tetris = {
   isPaused: boolean
 }
 
+export type Snake = {
+  /** Head first, each position a row-major board index. */
+  body: readonly number[]
+  direction: Direction
+  turns: readonly Direction[]
+  food: number | null
+  score: number
+  best: number
+  isOver: boolean
+  hasWon: boolean
+  isPaused: boolean
+}
+
+export type Sudoku = {
+  givens: Cells
+  cells: Cells
+  solution: Cells
+  /** Each cell's pencil marks as a nine-bit mask. */
+  notes: readonly number[]
+  selected: number
+  noteMode: boolean
+  hints: number
+  isComplete: boolean
+}
+
 declare module 'claude-code' {
   interface PluginState {
-    playmod: {
+    play: {
       game2048: Shaped<Game>
       hint2048: Shaped<Hint>
       tetris: Shaped<Tetris>
+      snake: Shaped<Snake>
+      sudoku: Shaped<Sudoku>
     }
   }
 }

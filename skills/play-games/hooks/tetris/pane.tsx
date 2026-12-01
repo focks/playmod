@@ -23,7 +23,7 @@ import {
 import { centeredWidth } from '../layout'
 import { BOARD_COLOR, boardColors, PREVIEW_COLUMNS, previewColors } from './look'
 
-export const PANE_TETRIS = 'playmod-tetris'
+export const PANE_TETRIS = 'play-tetris'
 const PANE = PANE_TETRIS
 const COMMAND = 'tetris'
 const BEST_KEY = 'bestTetris'
@@ -44,7 +44,7 @@ const EMPTY_GAME: Tetris = {
 
 // Bump a tag when the type's fields change: a value stored under another tag
 // is read as the initial value, and stored values outlive a reload.
-const gameAtom = atom({ plugin: 'playmod', key: 'tetris' } as const, EMPTY_GAME, {
+const gameAtom = atom({ plugin: 'play', key: 'tetris' } as const, EMPTY_GAME, {
   shape: 'tetris-1',
 })
 

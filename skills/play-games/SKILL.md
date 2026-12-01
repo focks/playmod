@@ -1,0 +1,57 @@
+---
+name: play-games
+description: Use when the user wants to play a game in Claude Code such as 2048, Tetris, Snake or Sudoku, or asks how to start one.
+---
+
+# play
+
+play adds small games that open in a pane beside the chat.
+
+## Commands
+
+| Command | Game |
+| --- | --- |
+| `/play 2048` or `/2048` | 2048 with square tiles; Claude can suggest the next move |
+| `/play tetris` or `/tetris` | Classic Tetris with ghost piece, next preview and levels |
+| `/play snake` or `/snake` | Snake with buffered turns, increasing speed and pause |
+| `/play sudoku` or `/sudoku` | Unique Sudoku puzzles, pencil notes and local hints |
+| `/play` | Lists the games |
+
+## How to help
+
+- The person types `/play <game>` themselves; you cannot open a pane for them. Tell them the command for their chosen game.
+- Do not try to play the game for them. A hint in 2048 comes from the 💡 Hint button (`h`).
+
+## Controls
+
+2048:
+- Arrow keys or `w` `a` `s` `d` move the tiles
+- `h` asks Claude for the next best move (counts toward usage)
+- `n` starts a new game
+
+Tetris:
+- `←` `→` (or `a` `d`) move, `↑` (`w`) rotates, `↓` (`s`) soft drops, space (`x`) hard drops
+- `p` pauses, `n` starts a new game
+- The game waits while the pane does not have focus
+
+Snake:
+- `w` `a` `s` `d` steer; reverse turns are ignored
+- `p` pauses, `n` starts a new game
+- The game waits while the pane does not have focus
+
+Sudoku:
+- Click a cell or use `w` `a` `s` `d` to select one
+- `1`–`9` enter a digit; `0` erases the entry or notes
+- `m` toggles pencil notes; the selected cell's notes are listed below the grid
+- `h` reveals a cell with a local hint (no model usage); `n` starts a new puzzle
+- Given digits cannot be edited; duplicate entries are marked with `!`
+
+Best scores for 2048, Tetris and Snake are kept across sessions.
+
+## If a command is missing
+
+Mods load at session start. If `/play` is not available right after installing, the person needs to start a new Claude Code session. play needs Claude Code 2.1.333 or newer (`claude --version`; update with `claude update`). Install commands:
+
+- `npx skills add focks/playmod -g -a claude-code` (all projects)
+- `npx skills add focks/playmod -a claude-code` (current project)
+- `/plugin install play --marketplace focks/playmod`

@@ -1,16 +1,11 @@
 import type { Kind, Piece, Tetris } from '../../types'
+import type { Random } from '../shared/random'
+export { cryptoRandom } from '../shared/random'
+export type { Random } from '../shared/random'
 
 export const COLUMNS = 10
 export const ROWS = 20
 export const KINDS: readonly Kind[] = ['I', 'O', 'T', 'S', 'Z', 'J', 'L']
-
-/** A source of numbers in [0, 1); injected so tests can fix the pieces. */
-export type Random = () => number
-
-export const cryptoRandom: Random = () => {
-  const word = crypto.getRandomValues(new Uint32Array(1))[0] ?? 0
-  return word / 2 ** 32
-}
 
 const LINE_SCORES = [0, 100, 300, 500, 800] as const
 const KICKS = [0, -1, 1, -2, 2] as const

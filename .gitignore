@@ -1,7 +1,7 @@
 .DS_Store
 node_modules/
 *.log
-skills/playmod-games/.claude-plugin/types/
+skills/play-games/.claude-plugin/types/
 .claude/
 *~
 *.swp

@@ -4,9 +4,9 @@ import type { On } from 'claude-code'
 
 
 const PANE = {
-  plugin: 'playmod',
+  plugin: 'play',
   component: 'Pane',
-  requestId: 'playmod-tetris',
+  requestId: 'play-tetris',
   props: {
     title: 'Tetris',
     isFocused: true,
@@ -20,7 +20,7 @@ const PANE = {
 const SURFACES = ['terminal', 'desktop'] as const
 const EMPTY = '#2a2a2a'
 const GHOST = '#4a4a4a'
-const OPEN_PANE = { id: 'playmod-tetris', title: 'Tetris', isShown: true, isPlaced: true }
+const OPEN_PANE = { id: 'play-tetris', title: 'Tetris', isShown: true, isPlaced: true }
 
 type Ui = Mounted<'terminal', 'Pane'>
 

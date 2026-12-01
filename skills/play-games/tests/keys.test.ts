@@ -52,7 +52,7 @@ const memoryEngine = () => {
 }
 
 const state = (values: Map<string, { value: unknown; version: number }>, key: string): string =>
-  JSON.stringify(values.get(`playmod/${key}`)?.value)
+  JSON.stringify(values.get(`play/${key}`)?.value)
 
 // Lets the moves a key hook started unawaited finish.
 const settle = async () => {
@@ -73,15 +73,15 @@ async function started() {
 test('the arrow keys and space each have a hook on their pane', () => {
   const keys = [...capture(registerKeys).keys()].sort()
   expect(keys).toEqual([
-    'ui.key:playmod-2048:down',
-    'ui.key:playmod-2048:left',
-    'ui.key:playmod-2048:right',
-    'ui.key:playmod-2048:up',
-    'ui.key:playmod-tetris:down',
-    'ui.key:playmod-tetris:left',
-    'ui.key:playmod-tetris:right',
-    'ui.key:playmod-tetris:space',
-    'ui.key:playmod-tetris:up',
+    'ui.key:play-2048:down',
+    'ui.key:play-2048:left',
+    'ui.key:play-2048:right',
+    'ui.key:play-2048:up',
+    'ui.key:play-tetris:down',
+    'ui.key:play-tetris:left',
+    'ui.key:play-tetris:right',
+    'ui.key:play-tetris:space',
+    'ui.key:play-tetris:up',
   ])
 })
 
@@ -100,14 +100,14 @@ test('arrows play 2048 and Tetris, and are taken so Left stays in the pane', asy
   const board = state(values, 'game2048')
   for (const key of ['left', 'up', 'down', 'right']) {
     if (state(values, 'game2048') === board) {
-      expect(await press('playmod-2048', key)).toEqual({})
+      expect(await press('play-2048', key)).toEqual({})
       await settle()
     }
   }
   expect(state(values, 'game2048')).not.toBe(board)
 
   const tetris = state(values, 'tetris')
-  expect(await press('playmod-tetris', 'space')).toEqual({})
+  expect(await press('play-tetris', 'space')).toEqual({})
   await settle()
   expect(state(values, 'tetris')).not.toBe(tetris)
   expect(passedOn).toBe(0)
@@ -123,10 +123,10 @@ test('an arrow with a modifier held keeps its usual meaning', async () => {
   }
   const before = `${state(values, 'game2048')}|${state(values, 'tetris')}`
   for (const [pane, key] of [
-    ['playmod-2048', 'left'],
-    ['playmod-2048', 'up'],
-    ['playmod-tetris', 'right'],
-    ['playmod-tetris', 'space'],
+    ['play-2048', 'left'],
+    ['play-2048', 'up'],
+    ['play-tetris', 'right'],
+    ['play-tetris', 'space'],
   ] as const) {
     await keys.get(`ui.key:${pane}:${key}`)?.($, { key, shift: true, component: 'Pane', requestId: pane }, next)
   }
@@ -141,8 +141,8 @@ test('a key is taken at once, before its move finishes', async () => {
   const stuck = { ...$, state: { ...$.state, set: () => new Promise<never>(() => undefined) } }
   const keys = capture(registerKeys)
   for (const [pane, key] of [
-    ['playmod-2048', 'left'],
-    ['playmod-tetris', 'left'],
+    ['play-2048', 'left'],
+    ['play-tetris', 'left'],
   ] as const) {
     const answer = await keys.get(`ui.key:${pane}:${key}`)?.(stuck, { key, component: 'Pane', requestId: pane }, async () => ({}))
     expect(answer).toEqual({})

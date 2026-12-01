@@ -1,0 +1,66 @@
+import type { Register } from 'claude-code'
+
+import { open2048, register2048, start2048 } from './g2048/pane'
+import { registerKeys } from './keys'
+import { openTetris, registerTetris, startTetris } from './tetris/pane'
+import { openSnake, registerSnake, startSnake } from './snake/pane'
+import { openSudoku, registerSudoku, startSudoku } from './sudoku/pane'
+
+const COMMAND = 'play'
+const GAMES: readonly { name: string; about: string }[] = [
+  { name: '2048', about: 'slide and merge tiles; the bulb asks Claude for the next move' },
+  { name: 'tetris', about: 'stack falling pieces and clear lines; the game waits while you are away' },
+  { name: 'snake', about: 'eat food and grow; steer around the walls and your tail' },
+  { name: 'sudoku', about: 'solve a unique puzzle with pencil notes and local hints' },
+]
+
+const listing = (lead: string): string =>
+  [lead, ...GAMES.map(game => `  /play ${game.name}: ${game.about}`)].join('\n')
+
+/**
+ * play: small games in a pane beside the chat. `/play <game>` opens one,
+ * and each game also has a command of its own (`/2048`, `/tetris`, `/snake`, `/sudoku`).
+ */
+export const register: Register = on => {
+  register2048(on)
+  registerTetris(on)
+  registerKeys(on)
+  registerSnake(on)
+  registerSudoku(on)
+
+  on('session.start', async ($, e, next) => {
+    await start2048($)
+    await startTetris($)
+    await startSnake($)
+    await startSudoku($)
+    // Registered last and guarded: a command or skill that already holds the
+    // name refuses it, and the individual game commands must still be there.
+    try {
+      await $.command.register({
+        name: COMMAND,
+        description: 'Play a game in a pane beside the chat: 2048, Tetris, Snake or Sudoku',
+        argumentHint: GAMES.map(game => game.name).join(' | '),
+      })
+    } catch {
+      // /play stays with whoever holds it; the game commands still work.
+    }
+    return next(e)
+  })
+
+  on('command.run', { command: COMMAND }, async ($, e) => {
+    const game = e.args.trim().toLowerCase()
+    if (game === '2048') {
+      return open2048($)
+    }
+    if (game === 'tetris') {
+      return openTetris($)
+    }
+    if (game === 'snake') {
+      return openSnake($)
+    }
+    if (game === 'sudoku') {
+      return openSudoku($)
+    }
+    return { text: listing(game === '' ? 'play games:' : `No game called "${game}". play games:`) }
+  }).catch(() => ({ text: listing('play could not open that game. Try again:') }))
+}

@@ -7,7 +7,7 @@ import { askForHint } from './hint'
 import { centeredWidth } from '../layout'
 import { BOARD_COLOR, boardWidth, numberArt, TILE_GAP, tileColor, tileSize } from './tile'
 
-export const PANE_2048 = 'playmod-2048'
+export const PANE_2048 = 'play-2048'
 const PANE = PANE_2048
 const COMMAND = '2048'
 const BEST_KEY = 'best2048'
@@ -23,10 +23,10 @@ const IDLE: Hint = { status: 'idle' }
 
 // Bump a tag when its type's fields change: a value stored under another tag
 // is read as the initial value, and stored values outlive a reload.
-const gameAtom = atom({ plugin: 'playmod', key: 'game2048' } as const, EMPTY_GAME, {
+const gameAtom = atom({ plugin: 'play', key: 'game2048' } as const, EMPTY_GAME, {
   shape: 'game-1',
 })
-const hintAtom = atom({ plugin: 'playmod', key: 'hint2048' } as const, IDLE, {
+const hintAtom = atom({ plugin: 'play', key: 'hint2048' } as const, IDLE, {
   shape: 'hint-1',
 })
 

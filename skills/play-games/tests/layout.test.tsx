@@ -8,7 +8,7 @@ const SURFACES = ['terminal', 'desktop'] as const
 
 const pane = (requestId: string, title: string, bodyColumns: number) =>
   ({
-    plugin: 'playmod',
+    plugin: 'play',
     component: 'Pane',
     requestId,
     props: {
@@ -54,13 +54,13 @@ test('both boards sit centered with equal gaps, at even and odd pane widths', as
 
   for (const surface of SURFACES) {
     for (const columns of [88, 89]) {
-      const g2048 = await $.ui.mount({ ...pane('playmod-2048', '2048', columns), surface })
+      const g2048 = await $.ui.mount({ ...pane('play-2048', '2048', columns), surface })
       const board = (await g2048.findAll({ type: 'Box' })).find(b => b.props.backgroundColor === '#bbada0')
       expect(board?.props.alignSelf).toBe('center')
       expect((columns - Number(board?.props.width)) % 2).toBe(0)
       await g2048.unmount()
 
-      const tetris = await $.ui.mount({ ...pane('playmod-tetris', 'Tetris', columns), surface })
+      const tetris = await $.ui.mount({ ...pane('play-tetris', 'Tetris', columns), surface })
       const row = (await tetris.findAll({ type: 'Box' })).find(
         b => b.props.alignSelf === 'center' && typeof b.props.width === 'number',
       )

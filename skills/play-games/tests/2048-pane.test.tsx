@@ -3,9 +3,9 @@ import type { ModelCompleteResult } from 'claude-code'
 
 
 const PANE = {
-  plugin: 'playmod',
+  plugin: 'play',
   component: 'Pane',
-  requestId: 'playmod-2048',
+  requestId: 'play-2048',
   props: {
     title: '2048',
     isFocused: true,

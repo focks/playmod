@@ -1,16 +1,11 @@
 import type { Cells, Direction, Game } from '../../types'
+import type { Random } from '../shared/random'
+export { cryptoRandom } from '../shared/random'
+export type { Random } from '../shared/random'
 
 export const SIZE = 4
 export const DIRECTIONS: readonly Direction[] = ['up', 'left', 'down', 'right']
 export const GOAL = 2048
-
-/** A source of numbers in [0, 1); injected so tests can fix the tiles. */
-export type Random = () => number
-
-export const cryptoRandom: Random = () => {
-  const word = crypto.getRandomValues(new Uint32Array(1))[0] ?? 0
-  return word / 2 ** 32
-}
 
 /** Cell indices of each line, ordered from the edge the tiles slide toward. */
 const linesFor = (dir: Direction): number[][] =>

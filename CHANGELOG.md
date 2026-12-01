@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- Rename the plugin and main command to `play` and `/play`; organize its skill under `skills/play-games/`.
+- Add `/snake`: buffered steering, increasing speed, compact rendering, bounded food placement, pause while unfocused, and a saved best score.
+- Add `/sudoku`: generated puzzles with a single solution, pencil notes, conflict markers, local hints, and mouse and keyboard controls.
+- Share the random source across games and cover the new logic and panes on both terminal and desktop surfaces.
+
 ## 0.1.0
 
 Initial release.
