@@ -17,7 +17,6 @@ import {
   tick,
   togglePause,
 } from './game'
-import type { Random } from './game'
 import { BOARD_COLOR, boardColors, PREVIEW_COLUMNS, previewColors } from './look'
 
 export const PANE_TETRIS = 'playmod-tetris'
@@ -77,20 +76,12 @@ async function startNewGame($: EngineInterface): Promise<void> {
 }
 
 // Runs one change on the game; a score that beats the best is stored.
-async function act($: EngineInterface, change: (game: Tetris) => Tetris): Promise<void> {
+export async function act($: EngineInterface, change: (game: Tetris) => Tetris): Promise<void> {
   const before = await read($, gameAtom)
   const after = await update($, gameAtom, change)
   if (after.best > before.best) {
     await saveBest($, after)
   }
-}
-
-const moveKeys: Record<string, (game: Tetris, random: Random) => Tetris> = {
-  left: moveLeft,
-  right: moveRight,
-  up: rotate,
-  down: softDrop,
-  space: hardDrop,
 }
 
 async function fall($: EngineInterface): Promise<void> {
@@ -132,7 +123,7 @@ const statusLine = (game: Tetris, isFocused: boolean) => {
   if (!isFocused) {
     return { text: 'Focus this pane to play; the game waits meanwhile.', dimColor: true } as const
   }
-  return { text: 'Arrows or a d w s move, space or x drops, p pauses.', dimColor: true } as const
+  return { text: 'a d move, w rotates, s drops a row, x drops, p pauses.', dimColor: true } as const
 }
 
 /** Adds the /tetris command and starts the gravity timer; run at session start. */
@@ -143,31 +134,24 @@ export async function startTetris($: EngineInterface): Promise<void> {
   })
 }
 
-/** The Tetris game's hooks: its command, pane and keys. */
-export function registerTetris(on: On): void {
-  on('command.run', { command: COMMAND }, async $ => {
-    if (isFresh(await read($, gameAtom))) {
-      await startNewGame($)
-    }
-    const { isPlaced } = await openPane($)
-    return {
-      text: isPlaced
-        ? 'Tetris is open: arrows or a d w s to move, space or x to drop, p to pause, n for a new game.'
-        : 'The Tetris pane could not be placed on this surface.',
-    }
-  }).catch(() => ({ text: 'Tetris could not start. Run /tetris again.' }))
-
-  // The arrow keys and space play while the pane has the keyboard; with a
-  // modifier held they keep their usual meaning.
-  for (const [key, move] of Object.entries(moveKeys)) {
-    on('ui.key', { component: 'Pane', requestId: PANE, key }, async ($, e, next) => {
-      if (e.ctrl || e.shift || e.meta) {
-        return next(e)
-      }
-      await act($, game => move(game, cryptoRandom))
-      return {}
-    })
+/** Starts a game when there is none and opens the Tetris pane. */
+export async function openTetris($: EngineInterface): Promise<{ text: string }> {
+  if (isFresh(await read($, gameAtom))) {
+    await startNewGame($)
   }
+  const { isPlaced } = await openPane($)
+  return {
+    text: isPlaced
+      ? 'Tetris is open: a d to move, w to rotate, s or x to drop, p to pause, n for a new game.'
+      : 'The Tetris pane could not be placed on this surface.',
+  }
+}
+
+/** The Tetris game's hooks: its command and pane. */
+export function registerTetris(on: On): void {
+  on('command.run', { command: COMMAND }, async $ => openTetris($)).catch(() => ({
+    text: 'Tetris could not start. Run /tetris again.',
+  }))
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const { Box, Text, Button } = $.ui.resolve(e)

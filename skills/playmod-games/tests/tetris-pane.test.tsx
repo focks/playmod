@@ -2,7 +2,6 @@ import { expect, mock, test } from 'claude-code/testing'
 import type { Engine, Mounted } from 'claude-code/testing'
 import type { On } from 'claude-code'
 
-import { register } from '../hooks/register'
 
 const PANE = {
   plugin: 'playmod',
@@ -174,7 +173,7 @@ test('the status line follows focus and the game ending', async ($, on) => {
   await away.unmount()
 
   const ui = await mount('terminal')
-  expect(await text(ui, /^Arrows or a d w s/)).toBeDefined()
+  expect(await text(ui, /^a d move, w rotates/)).toBeDefined()
   for (let i = 0; i < 40 && (await text(ui, /^Game over/)) === undefined; i += 1) {
     await ui.press({ key: 'drop' })
   }
@@ -201,88 +200,4 @@ test('gravity moves a focused pane\'s piece down and waits while it is away', as
   expect(fallen.length).toBe(4)
   expect(fallen.every((index, i) => index > (start[i] ?? 0))).toBe(true)
   await ui.unmount()
-})
-
-// The test kit raises no `ui.key`, so the mod's hooks are taken from
-// `register` and called the way the engine calls them, on a `$` whose state
-// and store are kept in memory.
-type Hook = (
-  $: unknown,
-  e: Record<string, unknown>,
-  next: (e: unknown) => Promise<Record<string, never>>,
-) => Promise<unknown>
-
-const hooksOf = (): Map<string, Hook> => {
-  const hooks = new Map<string, Hook>()
-  const on = (event: string, matcher: unknown, hook?: unknown) => {
-    const m = (typeof matcher === 'object' && matcher !== null ? matcher : {}) as Record<string, string>
-    hooks.set(`${event}:${m.requestId ?? m.command ?? ''}:${m.key ?? ''}`, (hook ?? matcher) as Hook)
-    return { catch: () => undefined }
-  }
-  register(on as unknown as Parameters<typeof register>[0], {} as Parameters<typeof register>[1])
-  return hooks
-}
-
-type Ref = { plugin: string; key: string }
-
-const memoryEngine = () => {
-  const values = new Map<string, { value: unknown; version: number }>()
-  const name = (ref: Ref) => `${ref.plugin}/${ref.key}`
-  return {
-    values,
-    $: {
-      state: {
-        get: async (ref: Ref) => values.get(name(ref)) ?? { value: undefined, version: 0 },
-        set: async (ref: Ref, value: unknown) => {
-          const version = (values.get(name(ref))?.version ?? 0) + 1
-          values.set(name(ref), { value, version })
-          return { isSet: true, version }
-        },
-      },
-      store: { get: async () => undefined, set: async () => undefined },
-      command: { register: async () => undefined },
-      clock: { every: () => ({ cancel: () => undefined }), now: async () => 0 },
-      ui: { open: async () => ({ isPlaced: true }) },
-    },
-  }
-}
-
-type Saved = { piece: { rotation: number; row: number; col: number }; score: number }
-const saved = (values: Map<string, { value: unknown; version: number }>): Saved =>
-  (values.get('playmod/tetris')?.value as { value: Saved }).value
-
-test('arrow keys and space play, and a modifier leaves the key alone', async () => {
-  const hooks = hooksOf()
-  const { $, values } = memoryEngine()
-  const next = async () => ({}) as Record<string, never>
-  await hooks.get('session.start::')?.($, { cwd: '/' }, next)
-  await hooks.get('command.run:tetris:')?.($, { command: 'tetris' }, next)
-  const press = (key: string, extra: Record<string, unknown> = {}) =>
-    hooks.get(`ui.key:playmod-tetris:${key}`)?.($, { key, component: 'Pane', requestId: 'playmod-tetris', ...extra }, next)
-
-  const start = saved(values)
-  await press('left')
-  expect(saved(values).piece.col).toBe(start.piece.col - 1)
-  await press('right')
-  await press('right')
-  expect(saved(values).piece.col).toBe(start.piece.col + 1)
-  await press('up')
-  expect(saved(values).piece.rotation).toBe(1)
-  await press('down')
-  expect(saved(values).score).toBe(1)
-  expect(saved(values).piece.row).toBe(start.piece.row + 1)
-  await press('space')
-  expect(saved(values).score).toBeGreaterThan(30)
-
-  let passedOn = 0
-  const counted = async () => {
-    passedOn += 1
-    return {} as Record<string, never>
-  }
-  const before = JSON.stringify(saved(values))
-  for (const key of ['left', 'right', 'up', 'down', 'space']) {
-    await hooks.get(`ui.key:playmod-tetris:${key}`)?.($, { key, ctrl: true, component: 'Pane', requestId: 'playmod-tetris' }, counted)
-  }
-  expect(passedOn).toBe(5)
-  expect(JSON.stringify(saved(values))).toBe(before)
 })

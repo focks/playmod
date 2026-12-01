@@ -2,7 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, On } from 'claude-code'
 
 import type { Direction, Game, Hint } from '../../types'
-import { cellsKey, cryptoRandom, DIRECTIONS, newGame, play, SIZE } from './game'
+import { cellsKey, cryptoRandom, newGame, play, SIZE } from './game'
 import { askForHint } from './hint'
 import { BOARD_COLOR, numberArt, TILE_GAP, tileColor, tileSize } from './tile'
 
@@ -65,7 +65,7 @@ async function startNewGame($: EngineInterface): Promise<void> {
   await update($, hintAtom, () => IDLE)
 }
 
-async function move($: EngineInterface, dir: Direction): Promise<void> {
+export async function move($: EngineInterface, dir: Direction): Promise<void> {
   const before = cellsKey((await read($, gameAtom)).cells)
   const after = await update($, gameAtom, game => play(game, dir, cryptoRandom))
   if (cellsKey(after.cells) !== before) {
@@ -124,31 +124,24 @@ export async function start2048($: EngineInterface): Promise<void> {
   }
 }
 
-/** The 2048 game's hooks: its command, pane, keys and Claude's hints. */
-export function register2048(on: On): void {
-  on('command.run', { command: COMMAND }, async $ => {
-    if (isFresh(await read($, gameAtom))) {
-      await startNewGame($)
-    }
-    const { isPlaced } = await openPane($)
-    return {
-      text: isPlaced
-        ? '2048 is open: arrow keys or w a s d to move, h for a hint from Claude, n for a new game.'
-        : 'The 2048 pane could not be placed on this surface.',
-    }
-  }).catch(() => ({ text: '2048 could not start. Run /2048 again.' }))
-
-  // Arrow keys move the tiles while the pane has the keyboard; with a modifier
-  // held they keep their usual meaning.
-  for (const dir of DIRECTIONS) {
-    on('ui.key', { component: 'Pane', requestId: PANE, key: dir }, async ($, e, next) => {
-      if (e.ctrl || e.shift || e.meta) {
-        return next(e)
-      }
-      await move($, dir)
-      return {}
-    })
+/** Deals a board when there is none and opens the 2048 pane. */
+export async function open2048($: EngineInterface): Promise<{ text: string }> {
+  if (isFresh(await read($, gameAtom))) {
+    await startNewGame($)
   }
+  const { isPlaced } = await openPane($)
+  return {
+    text: isPlaced
+      ? '2048 is open: w a s d to move, h for a hint from Claude, n for a new game.'
+      : 'The 2048 pane could not be placed on this surface.',
+  }
+}
+
+/** The 2048 game's hooks: its command, pane and Claude's hints. */
+export function register2048(on: On): void {
+  on('command.run', { command: COMMAND }, async $ => open2048($)).catch(() => ({
+    text: '2048 could not start. Run /2048 again.',
+  }))
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const { Box, Text, Button } = $.ui.resolve(e)

@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "playmod",
-      "source": "./skills/playmod",
+      "source": "./skills/playmod-games",
       "description": "Play 2048 and Tetris in a pane beside the chat; ask Claude for a 2048 hint.",
       "version": "0.1.0",
       "author": { "name": "focks" },

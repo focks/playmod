@@ -1,7 +1,6 @@
 import { expect, mock, test } from 'claude-code/testing'
 import type { ModelCompleteResult } from 'claude-code'
 
-import { register } from '../hooks/register'
 
 const PANE = {
   plugin: 'playmod',
@@ -192,81 +191,6 @@ test('a move adds a tile and clears the hint; new game starts over', async ($, o
   expect((await ui.find({ type: 'Text', text: /^Score/ }))?.text).toBe('Score 0')
   expect((await tiles(ui)).filter(text => text !== '')).toHaveLength(2)
   await ui.unmount()
-})
-
-// The test kit raises no `ui.key`, so the mod's hooks are taken from
-// `register` and called the way the engine calls them, on a `$` whose state
-// and store are kept in memory.
-type Hook = (
-  $: unknown,
-  e: Record<string, unknown>,
-  next: (e: unknown) => Promise<Record<string, never>>,
-) => Promise<unknown>
-
-const hooksOf = (): Map<string, Hook> => {
-  const hooks = new Map<string, Hook>()
-  const on = (event: string, matcher: unknown, hook?: unknown) => {
-    const m = (typeof matcher === 'object' && matcher !== null ? matcher : {}) as { key?: string; requestId?: string }
-    hooks.set(m.key === undefined ? event : `${event}:${m.requestId}:${m.key}`, (hook ?? matcher) as Hook)
-    return { catch: () => undefined }
-  }
-  register(on as unknown as Parameters<typeof register>[0], {} as Parameters<typeof register>[1])
-  return hooks
-}
-
-const memoryEngine = () => {
-  const values = new Map<string, { value: unknown; version: number }>()
-  const name = (ref: { plugin: string; key: string }) => `${ref.plugin}/${ref.key}`
-  return {
-    values,
-    $: {
-      state: {
-        get: async (ref: { plugin: string; key: string }) => values.get(name(ref)) ?? { value: undefined, version: 0 },
-        set: async (ref: { plugin: string; key: string }, value: unknown) => {
-          const version = (values.get(name(ref))?.version ?? 0) + 1
-          values.set(name(ref), { value, version })
-          return { isSet: true, version }
-        },
-      },
-      store: { get: async () => undefined, set: async () => undefined },
-      command: { register: async () => undefined },
-      clock: { every: () => ({ cancel: () => undefined }), now: async () => 0 },
-    },
-  }
-}
-
-const boardOf = (values: Map<string, { value: unknown; version: number }>): string =>
-  JSON.stringify(values.get('playmod/game2048')?.value)
-
-test('arrow keys move the tiles, and a modifier leaves the key alone', async () => {
-  const hooks = hooksOf()
-  const keys = [...hooks.keys()].filter(k => k.startsWith('ui.key:')).sort()
-  expect(keys).toEqual(expect.arrayContaining(['ui.key:playmod-2048:down', 'ui.key:playmod-2048:left', 'ui.key:playmod-2048:right', 'ui.key:playmod-2048:up']))
-
-  const { $, values } = memoryEngine()
-  await hooks.get('session.start')?.($, { cwd: '/' }, async () => ({}))
-  const start = boardOf(values)
-  expect(start).toContain('"cells"')
-
-  let passedOn = 0
-  const next = async () => {
-    passedOn += 1
-    return {}
-  }
-  for (const key of ['up', 'left', 'down', 'right']) {
-    await hooks.get(`ui.key:playmod-2048:${key}`)?.($, { key, shift: true, component: 'Pane', requestId: 'playmod-2048' }, next)
-  }
-  expect(passedOn).toBe(4)
-  expect(boardOf(values)).toBe(start)
-
-  // Two tiles on a board: at least one of the four arrows always moves them.
-  for (const key of ['up', 'left', 'down', 'right']) {
-    if (boardOf(values) === start) {
-      await hooks.get(`ui.key:playmod-2048:${key}`)?.($, { key, component: 'Pane', requestId: 'playmod-2048' }, next)
-    }
-  }
-  expect(passedOn).toBe(4)
-  expect(boardOf(values)).not.toBe(start)
 })
 
 test('a larger pane draws larger square tiles and larger digits', async ($, on) => {
