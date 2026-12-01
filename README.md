@@ -70,6 +70,14 @@ cd playmod
 claude --plugin-dir ./skills/playmod
 ```
 
+### If `/2048` or `/tetris` is an unknown command
+
+1. Start a new Claude Code session. Mods load when a session starts, so a session that was open during the install does not have them.
+2. Check that the mod loaded: `claude plugin list` should show `playmod@skills-dir` with `Status: loaded`. If it is missing, check the folder exists: `ls ~/.claude/skills/playmod/.claude-plugin/plugin.json` (or `.claude/skills/playmod/` in the project for a project install).
+3. Install for Claude Code: pass `-a claude-code` to `npx skills add`. Without `-g`, the install belongs to the current project only, and Claude Code loads it after you trust that folder.
+4. Update Claude Code (`claude update`). playmod needs a build that runs mods; `claude plugin validate ~/.claude/skills/playmod` fails on a build without them.
+5. Start Claude Code with `claude --debug-file /tmp/claude.log`, then `grep playmod /tmp/claude.log`: a line ending `/tetris listed` means the command registered; any other playmod line says why it did not.
+
 ### Uninstall
 
 ```sh
