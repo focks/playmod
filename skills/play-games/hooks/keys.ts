@@ -6,6 +6,7 @@ import { move, PANE_2048 } from './g2048/pane'
 import { cryptoRandom, hardDrop, moveLeft, moveRight, rotate, softDrop } from './tetris/game'
 import type { Random } from './tetris/game'
 import { act, PANE_TETRIS } from './tetris/pane'
+import { launchBall, nudgePaddle, PANE_BOUNCE } from './bounce/pane'
 import { PANE_SNAKE, steerSnake } from './snake/pane'
 import { enterNumber, moveCursor, PANE_SUDOKU } from './sudoku/pane'
 
@@ -84,6 +85,27 @@ export function registerKeys(on: On): void {
         return next(e)
       }
       void enterNumber($, 0).catch(() => undefined)
+      return {}
+    })
+  }
+
+  // Bounce: Left and Right move the paddle; Up and Space launch the ball.
+  for (const [key, step] of [['left', -2], ['right', 2]] as const) {
+    on('ui.key', { component: 'Pane', requestId: PANE_BOUNCE, key }, async ($, e, next) => {
+      if (e.ctrl || e.shift || e.meta) {
+        return next(e)
+      }
+      void nudgePaddle($, step).catch(() => undefined)
+      return {}
+    })
+  }
+
+  for (const key of ['up', 'space']) {
+    on('ui.key', { component: 'Pane', requestId: PANE_BOUNCE, key }, async ($, e, next) => {
+      if (e.ctrl || e.shift || e.meta) {
+        return next(e)
+      }
+      void launchBall($).catch(() => undefined)
       return {}
     })
   }

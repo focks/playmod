@@ -66,7 +66,7 @@ async function started() {
   const game = capture(on => register(on, {} as never))
   const next = async () => ({}) as Record<string, never>
   await game.get('session.start::')?.(engine.$, { cwd: '/' }, next)
-  for (const command of ['tetris', 'snake', 'sudoku']) {
+  for (const command of ['tetris', 'snake', 'sudoku', 'bounce']) {
     await game.get(`command.run:${command}:`)?.(engine.$, { command, args: '' }, next)
   }
   return engine
@@ -79,6 +79,10 @@ test('the arrow keys and space each have a hook on their pane', () => {
     'ui.key:play-2048:left',
     'ui.key:play-2048:right',
     'ui.key:play-2048:up',
+    'ui.key:play-bounce:left',
+    'ui.key:play-bounce:right',
+    'ui.key:play-bounce:space',
+    'ui.key:play-bounce:up',
     'ui.key:play-snake:down',
     'ui.key:play-snake:left',
     'ui.key:play-snake:right',
@@ -162,6 +166,53 @@ test('arrows steer Snake and move the Sudoku cursor; Backspace erases', async ()
   expect(await press('play-sudoku', 'backspace')).toEqual({})
   await settle()
   expect((read('sudoku').cells as number[])[open]).toBe(0)
+})
+
+test('Left and Right move the Bounce paddle; Space and Up launch the ball', async () => {
+  const { $, values } = await started()
+  const keys = capture(registerKeys)
+  let passedOn = 0
+  const next = async () => {
+    passedOn += 1
+    return {}
+  }
+  const press = (key: string, extra: Record<string, unknown> = {}) =>
+    keys.get(`ui.key:play-bounce:${key}`)?.($, { key, component: 'Pane', requestId: 'play-bounce', ...extra }, next)
+  const read = () =>
+    (values.get('play/bounce')?.value as { value: { paddle: number; isServing: boolean; ball: { x: number } } }).value
+
+  const start = read().paddle
+  expect(await press('left')).toEqual({})
+  await settle()
+  expect(read().paddle).toBe(start - 2)
+  expect(read().ball.x).toBe(start - 2 + 2)
+  expect(await press('right')).toEqual({})
+  expect(await press('right')).toEqual({})
+  await settle()
+  expect(read().paddle).toBe(start + 2)
+
+  expect(read().isServing).toBe(true)
+  expect(await press('space')).toEqual({})
+  await settle()
+  expect(read().isServing).toBe(false)
+  expect(passedOn).toBe(0)
+
+  const before = read().paddle
+  expect(await press('right', { shift: true })).toBeDefined()
+  await settle()
+  expect(passedOn).toBe(1)
+  expect(read().paddle).toBe(before)
+})
+
+test('Up launches the Bounce ball too', async () => {
+  const { $, values } = await started()
+  const keys = capture(registerKeys)
+  const read = () => (values.get('play/bounce')?.value as { value: { isServing: boolean } }).value
+  expect(read().isServing).toBe(true)
+  const answer = await keys.get('ui.key:play-bounce:up')?.($, { key: 'up', component: 'Pane', requestId: 'play-bounce' }, async () => ({}))
+  expect(answer).toEqual({})
+  await settle()
+  expect(read().isServing).toBe(false)
 })
 
 test('an arrow with a modifier held keeps its usual meaning', async () => {

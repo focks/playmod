@@ -1,6 +1,6 @@
 ---
 name: play-games
-description: Use when the user wants to play a game in Claude Code such as 2048, Tetris, Snake or Sudoku, or asks how to start one.
+description: Use when the user wants to play a game in Claude Code such as 2048, Tetris, Snake, Sudoku or Bounce, or asks how to start one.
 ---
 
 # play
@@ -15,6 +15,7 @@ play adds small games that open in a pane beside the chat.
 | `/play tetris` or `/tetris` | Classic Tetris with ghost piece, next preview and levels |
 | `/play snake` or `/snake` | Snake with buffered turns, increasing speed and pause |
 | `/play sudoku` or `/sudoku` | Unique Sudoku puzzles, pencil notes and local hints |
+| `/play bounce` or `/bounce` | Brick breaker with a paddle, three lives and faster levels |
 | `/play` | Lists the games |
 
 ## How to help
@@ -46,7 +47,13 @@ Sudoku:
 - `h` reveals a cell with a local hint (no model usage); `n` starts a new puzzle
 - Given digits are bold and cannot be edited; your entries are blue; duplicates turn red
 
-Best scores for 2048, Tetris and Snake are kept across sessions.
+Bounce:
+- `←` `→` (or `a` `d`) move the paddle; the paddle's ends send the ball sideways
+- Space, `↑` or `w` launches the ball
+- `p` pauses, `n` starts a new game
+- The game waits while the pane does not have focus
+
+Best scores for 2048, Tetris, Snake and Bounce are kept across sessions.
 
 ## If a command is missing
 

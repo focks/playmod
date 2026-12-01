@@ -2,6 +2,7 @@
 
 ## 0.2.0
 
+- Add `/bounce`: a brick breaker with a paddle, five rows of bricks, three lives, faster levels, arrow keys, and a saved best score.
 - Arrow keys play Snake and Sudoku too, so Left no longer leaves their panes for the session switcher; Backspace and Delete erase in Sudoku.
 - Sudoku draws a real board: highlighted row, column, box and matching digits, bold givens, blue entries, red conflicts, no buttons on the grid.
 - The Snake and Sudoku boards sit centered with equal gaps, like 2048 and Tetris.

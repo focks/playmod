@@ -4,6 +4,7 @@ import { open2048, register2048, start2048 } from './g2048/pane'
 import { registerKeys } from './keys'
 import { openTetris, registerTetris, startTetris } from './tetris/pane'
 import { openSnake, registerSnake, startSnake } from './snake/pane'
+import { openBounce, registerBounce, startBounce } from './bounce/pane'
 import { openSudoku, registerSudoku, startSudoku } from './sudoku/pane'
 
 const COMMAND = 'play'
@@ -12,6 +13,7 @@ const GAMES: readonly { name: string; about: string }[] = [
   { name: 'tetris', about: 'stack falling pieces and clear lines; the game waits while you are away' },
   { name: 'snake', about: 'eat food and grow; steer around the walls and your tail' },
   { name: 'sudoku', about: 'solve a unique puzzle with pencil notes and local hints' },
+  { name: 'bounce', about: 'bounce the ball off your paddle and break every brick' },
 ]
 
 const listing = (lead: string): string =>
@@ -19,7 +21,7 @@ const listing = (lead: string): string =>
 
 /**
  * play: small games in a pane beside the chat. `/play <game>` opens one,
- * and each game also has a command of its own (`/2048`, `/tetris`, `/snake`, `/sudoku`).
+ * and each game also has a command of its own (`/2048`, `/tetris`, `/snake`, `/sudoku`, `/bounce`).
  */
 export const register: Register = on => {
   register2048(on)
@@ -27,18 +29,20 @@ export const register: Register = on => {
   registerKeys(on)
   registerSnake(on)
   registerSudoku(on)
+  registerBounce(on)
 
   on('session.start', async ($, e, next) => {
     await start2048($)
     await startTetris($)
     await startSnake($)
     await startSudoku($)
+    await startBounce($)
     // Registered last and guarded: a command or skill that already holds the
     // name refuses it, and the individual game commands must still be there.
     try {
       await $.command.register({
         name: COMMAND,
-        description: 'Play a game in a pane beside the chat: 2048, Tetris, Snake or Sudoku',
+        description: 'Play a game in a pane beside the chat: 2048, Tetris, Snake, Sudoku or Bounce',
         argumentHint: GAMES.map(game => game.name).join(' | '),
       })
     } catch {
@@ -60,6 +64,9 @@ export const register: Register = on => {
     }
     if (game === 'sudoku') {
       return openSudoku($)
+    }
+    if (game === 'bounce') {
+      return openBounce($)
     }
     return { text: listing(game === '' ? 'play games:' : `No game called "${game}". play games:`) }
   }).catch(() => ({ text: listing('play could not open that game. Try again:') }))

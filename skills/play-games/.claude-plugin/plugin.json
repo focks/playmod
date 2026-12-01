@@ -1,11 +1,23 @@
 {
   "name": "play",
   "version": "0.2.0",
-  "description": "Play 2048, Tetris, Snake and Sudoku in a pane beside the chat; ask Claude for a 2048 hint",
-  "author": { "name": "focks", "url": "https://github.com/focks" },
+  "description": "Play 2048, Tetris, Snake, Sudoku and bounce ball in a pane beside the chat; ask Claude for a 2048 hint",
+  "author": {
+    "name": "focks",
+    "url": "https://github.com/focks"
+  },
   "homepage": "https://github.com/focks/playmod",
   "repository": "https://github.com/focks/playmod",
   "license": "MIT",
-  "keywords": ["game", "2048", "tetris", "snake", "sudoku", "mod", "pane"],
+  "keywords": [
+    "game",
+    "2048",
+    "tetris",
+    "snake",
+    "sudoku",
+    "bounce",
+    "mod",
+    "pane"
+  ],
   "types": "./types/index.d.ts"
 }

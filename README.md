@@ -1,6 +1,6 @@
 # play
 
-Small games for Claude Code, played in a pane beside the chat. Type `/play 2048`, `/play tetris`, `/play snake` or `/play sudoku` and play while Claude works. Each game also has a short command: `/2048`, `/tetris`, `/snake` and `/sudoku`.
+Small games for Claude Code, played in a pane beside the chat. Type `/play 2048`, `/play tetris`, `/play snake`, `/play sudoku` or `/play bounce` and play while Claude works. Each game also has a short command: `/2048`, `/tetris`, `/snake`, `/sudoku` and `/bounce`.
 
 ## Games
 
@@ -38,6 +38,17 @@ Eat the orange food, grow your snake, and avoid the walls and your own body. Eve
 | `n` | New game |
 
 Snake buffers two turns for quick corners and ignores reverse turns. Its board uses merged color runs to keep rendering light; food placement has bounded work even on a nearly full board.
+
+### `/play bounce` (or `/bounce`)
+
+A brick breaker. Move the paddle with the arrow keys, launch the ball, and break five rows of bricks without letting the ball past you. You have three lives; clearing every brick starts the next, faster level. Higher rows score more, and where the ball lands on the paddle sets its direction: the outer two cells on each side send it that way, the middle keeps its course. The game waits while the pane is unfocused, and your best score is kept across sessions.
+
+| Key | Action |
+| --- | --- |
+| `←` `→`, or `a` `d` | Move the paddle left, right |
+| Space, `↑`, or `w` | Launch the ball |
+| `p` | Pause or resume |
+| `n` | New game |
 
 ### `/play sudoku` (or `/sudoku`)
 
@@ -110,7 +121,7 @@ The plugin is now named `play`, and its skill folder is `play-games`. Remove the
 2. Check that the mod loaded: `claude plugin list` should show `play@skills-dir` with `Status: loaded`. If it is missing, check the folder exists: `ls ~/.claude/skills/play-games/.claude-plugin/plugin.json` (or `.claude/skills/play-games/` in the project for a project install).
 3. Install for Claude Code: pass `-a claude-code` to `npx skills add`. Without `-g`, the install belongs to the current project only, and Claude Code loads it after you trust that folder.
 4. Check `claude --version`: play needs 2.1.333 or newer. On an older build the log in step 5 shows `"ui.key" is not an event`. Update with `claude update`, or `npm install -g @anthropic-ai/claude-code@latest`.
-5. Start Claude Code with `claude --debug-file /tmp/claude.log`, then `grep play /tmp/claude.log`: lines ending `/play listed`, `/2048 listed`, `/tetris listed`, `/snake listed` and `/sudoku listed` mean the commands registered; any other play line says why it did not.
+5. Start Claude Code with `claude --debug-file /tmp/claude.log`, then `grep play /tmp/claude.log`: lines ending `/play listed`, `/2048 listed`, `/tetris listed`, `/snake listed`, `/sudoku listed` and `/bounce listed` mean the commands registered; any other play line says why it did not.
 
 ### Uninstall
 

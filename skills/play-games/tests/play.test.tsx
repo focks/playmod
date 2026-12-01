@@ -26,14 +26,15 @@ async function start($: Engine, on: On, refuse: readonly string[] = []) {
   return registered
 }
 
-test('/play opens all four games', async ($, on) => {
+test('/play opens all five games', async ($, on) => {
   const registered = await start($, on)
-  expect([...registered].sort()).toEqual(['2048', 'play', 'snake', 'sudoku', 'tetris'])
+  expect([...registered].sort()).toEqual(['2048', 'bounce', 'play', 'snake', 'sudoku', 'tetris'])
 
   expect((await $.command.run(run('2048'))).text).toContain('2048 is open')
   expect((await $.command.run(run('  Tetris '))).text).toContain('Tetris is open')
   expect((await $.command.run(run('snake'))).text).toContain('Snake is open')
   expect((await $.command.run(run('  SUDOKU '))).text).toContain('Sudoku is open')
+  expect((await $.command.run(run(' Bounce '))).text).toContain('Bounce is open')
 })
 
 test('/play alone, or with an unknown game, lists the games', async ($, on) => {
@@ -43,10 +44,11 @@ test('/play alone, or with an unknown game, lists the games', async ($, on) => {
   expect(listing).toContain('/play tetris')
   expect(listing).toContain('/play snake')
   expect(listing).toContain('/play sudoku')
+  expect(listing).toContain('/play bounce')
   expect((await $.command.run(run('chess'))).text).toMatch(/^No game called "chess"/)
 })
 
 test('all game commands still register when /play is taken', async ($, on) => {
   const registered = await start($, on, ['play'])
-  expect([...registered].sort()).toEqual(['2048', 'snake', 'sudoku', 'tetris'])
+  expect([...registered].sort()).toEqual(['2048', 'bounce', 'snake', 'sudoku', 'tetris'])
 })

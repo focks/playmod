@@ -57,6 +57,22 @@ export type Snake = {
   isPaused: boolean
 }
 
+export type Bounce = {
+  /** 5 rows by 12 bricks, row by row from the top; true while the brick stands. */
+  bricks: readonly boolean[]
+  /** Column of the paddle's left cell. */
+  paddle: number
+  ball: { x: number; y: number; dx: number; dy: number }
+  /** True while the ball rides on the paddle until it is launched. */
+  isServing: boolean
+  score: number
+  best: number
+  lives: number
+  level: number
+  isOver: boolean
+  isPaused: boolean
+}
+
 export type Sudoku = {
   givens: Cells
   cells: Cells
@@ -76,6 +92,7 @@ declare module 'claude-code' {
       hint2048: Shaped<Hint>
       tetris: Shaped<Tetris>
       snake: Shaped<Snake>
+      bounce: Shaped<Bounce>
       sudoku: Shaped<Sudoku>
     }
   }
