@@ -8,11 +8,11 @@
     {
       "name": "play",
       "source": "./skills/play-games",
-      "description": "Play 2048, Tetris, Snake, Sudoku and bounce ball in a pane beside the chat; ask Claude for a 2048 hint.",
+      "description": "Play 2048, Tetris, Snake, Sudoku, bounce ball and Pong in a pane beside the chat; ask Claude for a 2048 hint.",
       "version": "0.2.0",
       "author": { "name": "focks" },
       "license": "MIT",
-      "keywords": ["game", "2048", "tetris", "snake", "sudoku", "bounce", "mod"]
+      "keywords": ["game", "2048", "tetris", "snake", "sudoku", "bounce", "pong", "mod"]
     }
   ]
 }

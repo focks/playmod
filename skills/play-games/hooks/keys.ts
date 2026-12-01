@@ -7,6 +7,7 @@ import { cryptoRandom, hardDrop, moveLeft, moveRight, rotate, softDrop } from '.
 import type { Random } from './tetris/game'
 import { act, PANE_TETRIS } from './tetris/pane'
 import { launchBall, nudgePaddle, PANE_BOUNCE } from './bounce/pane'
+import { nudgePlayer, PANE_PONG, servePong } from './pong/pane'
 import { PANE_SNAKE, steerSnake } from './snake/pane'
 import { enterNumber, moveCursor, PANE_SUDOKU } from './sudoku/pane'
 
@@ -109,4 +110,23 @@ export function registerKeys(on: On): void {
       return {}
     })
   }
+
+  // Pong: Up and Down move the paddle; Space serves.
+  for (const [key, step] of [['up', -1], ['down', 1]] as const) {
+    on('ui.key', { component: 'Pane', requestId: PANE_PONG, key }, async ($, e, next) => {
+      if (e.ctrl || e.shift || e.meta) {
+        return next(e)
+      }
+      void nudgePlayer($, step).catch(() => undefined)
+      return {}
+    })
+  }
+
+  on('ui.key', { component: 'Pane', requestId: PANE_PONG, key: 'space' }, async ($, e, next) => {
+    if (e.ctrl || e.shift || e.meta) {
+      return next(e)
+    }
+    void servePong($).catch(() => undefined)
+    return {}
+  })
 }

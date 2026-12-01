@@ -73,6 +73,24 @@ export type Bounce = {
   isPaused: boolean
 }
 
+export type Pong = {
+  /** Row of the top cell of the player's 4-cell paddle, in column 1. */
+  player: number
+  /** Row of the top cell of the computer's 4-cell paddle, in column 30. */
+  computer: number
+  /** One cell; dx is -1 or 1, dy is -1, 0 or 1. */
+  ball: { x: number; y: number; dx: number; dy: number }
+  playerScore: number
+  computerScore: number
+  /** True while the ball waits beside the server's paddle. */
+  isServing: boolean
+  server: 'player' | 'computer'
+  /** Games the player has won, kept across sessions. */
+  wins: number
+  isOver: boolean
+  isPaused: boolean
+}
+
 export type Sudoku = {
   givens: Cells
   cells: Cells
@@ -93,6 +111,7 @@ declare module 'claude-code' {
       tetris: Shaped<Tetris>
       snake: Shaped<Snake>
       bounce: Shaped<Bounce>
+      pong: Shaped<Pong>
       sudoku: Shaped<Sudoku>
     }
   }

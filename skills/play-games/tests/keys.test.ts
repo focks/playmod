@@ -66,7 +66,7 @@ async function started() {
   const game = capture(on => register(on, {} as never))
   const next = async () => ({}) as Record<string, never>
   await game.get('session.start::')?.(engine.$, { cwd: '/' }, next)
-  for (const command of ['tetris', 'snake', 'sudoku', 'bounce']) {
+  for (const command of ['tetris', 'snake', 'sudoku', 'bounce', 'pong']) {
     await game.get(`command.run:${command}:`)?.(engine.$, { command, args: '' }, next)
   }
   return engine
@@ -83,6 +83,9 @@ test('the arrow keys and space each have a hook on their pane', () => {
     'ui.key:play-bounce:right',
     'ui.key:play-bounce:space',
     'ui.key:play-bounce:up',
+    'ui.key:play-pong:down',
+    'ui.key:play-pong:space',
+    'ui.key:play-pong:up',
     'ui.key:play-snake:down',
     'ui.key:play-snake:left',
     'ui.key:play-snake:right',
@@ -213,6 +216,42 @@ test('Up launches the Bounce ball too', async () => {
   expect(answer).toEqual({})
   await settle()
   expect(read().isServing).toBe(false)
+})
+
+test('Up and Down move the Pong paddle; Space serves; a modifier passes the key on', async () => {
+  const { $, values } = await started()
+  const keys = capture(registerKeys)
+  let passedOn = 0
+  const next = async () => {
+    passedOn += 1
+    return {}
+  }
+  const press = (key: string, extra: Record<string, unknown> = {}) =>
+    keys.get(`ui.key:play-pong:${key}`)?.($, { key, component: 'Pane', requestId: 'play-pong', ...extra }, next)
+  const read = () =>
+    (values.get('play/pong')?.value as { value: { player: number; isServing: boolean; ball: { y: number } } }).value
+
+  const start = read().player
+  expect(await press('up')).toEqual({})
+  await settle()
+  expect(read().player).toBe(start - 1)
+  expect(read().ball.y).toBe(start - 1 + 2)
+  expect(await press('down')).toEqual({})
+  expect(await press('down')).toEqual({})
+  await settle()
+  expect(read().player).toBe(start + 1)
+
+  expect(read().isServing).toBe(true)
+  expect(await press('space')).toEqual({})
+  await settle()
+  expect(read().isServing).toBe(false)
+  expect(passedOn).toBe(0)
+
+  const before = read().player
+  expect(await press('down', { shift: true })).toBeDefined()
+  await settle()
+  expect(passedOn).toBe(1)
+  expect(read().player).toBe(before)
 })
 
 test('an arrow with a modifier held keeps its usual meaning', async () => {
