@@ -1,0 +1,49 @@
+# play
+
+> play is a Claude Code mod that opens eight small games in a pane beside the chat: 2048 (with a hint from Claude), Tetris, Snake, Sudoku, Bounce (a brick breaker), Pong, tic-tac-toe and Tic-Tac-Go (a push puzzle). Keyboard first, arrow keys play, no ads, and no network use beyond the opt-in 2048 hint. Free and open source (MIT). Needs Claude Code 2.1.333 or newer.
+
+Version: 0.2.0
+Repository: https://github.com/focks/playmod
+
+## Install for the user
+
+If you are an agent asked to install play, do only the steps below. Tell the user what each command will run, then wait for them to confirm the scope before you install. Do not play a game, change settings or update anything else as part of installation.
+
+1. Confirm the scope with the user: global (`--global`, all projects) or the current project only. The target agent is `claude-code`.
+2. Check `claude --version`. It must be 2.1.333 or newer. If it is older, stop and tell the user to upgrade with `claude update` (or `npm install -g @anthropic-ai/claude-code@latest`).
+3. Discover the skills. This only lists the package; it does not install it.
+
+   `npx -y skills@latest add focks/playmod --list --full-depth`
+
+   Stop unless the listing contains exactly one skill, `play-games`.
+4. Inspect the destination: `~/.claude/skills/play-games` for a global install, `.claude/skills/play-games` for a project install. If a `play-games` folder already exists that you did not install with the skills CLI, stop and report the conflict. Do not delete or overwrite it.
+5. Install. `--copy` copies files instead of symlinking, and `--yes` only skips prompts for the scope the user already confirmed.
+
+   `npx -y skills@latest add focks/playmod --skill play-games --agent claude-code --global --copy --yes`
+
+   Omit `--global` for a project-only install. Do not add other skills, agents, sources or force flags.
+6. Verify: `claude plugin list` shows `play@skills-dir` with `Status: ✔ loaded`.
+7. Tell the user to start a new Claude Code session and type `/play`. Sessions that were already open do not pick it up. A project install loads after the user trusts the folder.
+
+If you were only asked to install play, stop here.
+
+## Games
+
+- 2048: `/play 2048` or `/2048`
+- Tetris: `/play tetris` or `/tetris`
+- Snake: `/play snake` or `/snake`
+- Sudoku: `/play sudoku` or `/sudoku`
+- Bounce: `/play bounce` or `/bounce`
+- Pong: `/play pong` or `/pong`
+- Tic-tac-toe: `/play tictactoe`, `/tictactoe` or `/ttt`
+- Tic-Tac-Go: `/play tictacgo`, `/tictacgo` or `/ttg`
+- List the games: `/play`
+
+## Documentation
+
+- [README](https://github.com/focks/playmod/blob/main/README.md)
+- [AGENTS.md](https://github.com/focks/playmod/blob/main/AGENTS.md)
+- [CONTRIBUTING.md](https://github.com/focks/playmod/blob/main/CONTRIBUTING.md)
+- [DESIGN.md](https://github.com/focks/playmod/blob/main/DESIGN.md)
+- [SECURITY.md](https://github.com/focks/playmod/blob/main/SECURITY.md)
+- [CHANGELOG.md](https://github.com/focks/playmod/blob/main/CHANGELOG.md)

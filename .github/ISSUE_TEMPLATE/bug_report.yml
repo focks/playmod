@@ -1,0 +1,80 @@
+name: Bug report
+description: Something in a game does not work as expected
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. For a security problem, do not file a public issue: use the Security tab and "Report a vulnerability".
+  - type: dropdown
+    id: game
+    attributes:
+      label: Game
+      options:
+        - 2048
+        - Tetris
+        - Snake
+        - Sudoku
+        - Bounce
+        - Pong
+        - Tic-tac-toe
+        - Tic-Tac-Go
+        - Not a specific game (install, /play, other)
+    validations:
+      required: true
+  - type: input
+    id: claude-version
+    attributes:
+      label: Claude Code version
+      description: Output of `claude --version`. play needs 2.1.333 or newer.
+      placeholder: 2.1.333
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: OS and terminal
+      placeholder: macOS 15, iTerm2
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: Install method
+      options:
+        - Skills CLI, global (-g)
+        - Skills CLI, current project
+        - Plugin marketplace
+        - Clone with --plugin-dir
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Start a new session
+        2. Type /play snake
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Debug log
+      description: Start Claude Code with `claude --debug-file /tmp/claude.log`, reproduce the problem, then paste the output of `grep play /tmp/claude.log`.
+      render: text
+    validations:
+      required: true
