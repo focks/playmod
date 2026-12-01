@@ -170,7 +170,7 @@ export function registerTetris(on: On): void {
     return (
       <Box flexDirection="column" gap={1}>
         <Box flexDirection="row" gap={2}>
-          <Box flexDirection="column" alignSelf="flex-start" backgroundColor={BOARD_COLOR} mono>
+          <Box flexDirection="column" alignSelf="flex-start" backgroundColor={BOARD_COLOR}>
             {Array.from({ length: ROWS }, (_, r) => (
               <Box flexDirection="row">
                 {colors
@@ -186,7 +186,7 @@ export function registerTetris(on: On): void {
             <Text>Level {game.level}</Text>
             <Text dimColor>Best {game.best}</Text>
             <Text bold>Next</Text>
-            <Box flexDirection="column" backgroundColor={BOARD_COLOR} alignSelf="flex-start" mono>
+            <Box flexDirection="column" backgroundColor={BOARD_COLOR} alignSelf="flex-start">
               {[0, 1].map(r => (
                 <Box flexDirection="row">
                   {preview

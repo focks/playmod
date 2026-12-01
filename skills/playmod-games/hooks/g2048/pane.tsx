@@ -166,7 +166,6 @@ export function register2048(on: On): void {
           paddingX={TILE_GAP.columns}
           paddingY={TILE_GAP.rows}
           rowGap={TILE_GAP.rows}
-          mono
         >
           {Array.from({ length: SIZE }, (_, r) => (
             <Box flexDirection="row" columnGap={TILE_GAP.columns}>
