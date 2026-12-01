@@ -66,7 +66,9 @@ async function started() {
   const game = capture(on => register(on, {} as never))
   const next = async () => ({}) as Record<string, never>
   await game.get('session.start::')?.(engine.$, { cwd: '/' }, next)
-  await game.get('command.run:tetris:')?.(engine.$, { command: 'tetris', args: '' }, next)
+  for (const command of ['tetris', 'snake', 'sudoku']) {
+    await game.get(`command.run:${command}:`)?.(engine.$, { command, args: '' }, next)
+  }
   return engine
 }
 
@@ -77,6 +79,16 @@ test('the arrow keys and space each have a hook on their pane', () => {
     'ui.key:play-2048:left',
     'ui.key:play-2048:right',
     'ui.key:play-2048:up',
+    'ui.key:play-snake:down',
+    'ui.key:play-snake:left',
+    'ui.key:play-snake:right',
+    'ui.key:play-snake:up',
+    'ui.key:play-sudoku:backspace',
+    'ui.key:play-sudoku:delete',
+    'ui.key:play-sudoku:down',
+    'ui.key:play-sudoku:left',
+    'ui.key:play-sudoku:right',
+    'ui.key:play-sudoku:up',
     'ui.key:play-tetris:down',
     'ui.key:play-tetris:left',
     'ui.key:play-tetris:right',
@@ -111,6 +123,45 @@ test('arrows play 2048 and Tetris, and are taken so Left stays in the pane', asy
   await settle()
   expect(state(values, 'tetris')).not.toBe(tetris)
   expect(passedOn).toBe(0)
+})
+
+test('arrows steer Snake and move the Sudoku cursor; Backspace erases', async () => {
+  const { $, values } = await started()
+  const keys = capture(registerKeys)
+  const next = async () => ({}) as Record<string, never>
+  const press = (pane: string, key: string) =>
+    keys.get(`ui.key:${pane}:${key}`)?.($, { key, component: 'Pane', requestId: pane }, next)
+  const read = (key: string) => (values.get(`play/${key}`)?.value as { value: Record<string, unknown> }).value
+
+  // A new snake heads right; Up turns it.
+  expect(read('snake').direction).toBe('right')
+  expect(await press('play-snake', 'up')).toEqual({})
+  await settle()
+  const snake = read('snake')
+  expect(snake.direction === 'up' || (snake.turns as string[]).includes('up')).toBe(true)
+
+  // The cursor moves a row down and a column right, and comes back.
+  const start = read('sudoku').selected as number
+  const row = Math.floor(start / 9)
+  const col = start % 9
+  await press('play-sudoku', row < 8 ? 'down' : 'up')
+  await settle()
+  const moved = read('sudoku').selected as number
+  expect(moved).toBe(start + (row < 8 ? 9 : -9))
+  await press('play-sudoku', col < 8 ? 'right' : 'left')
+  await settle()
+  expect(read('sudoku').selected).toBe(moved + (col < 8 ? 1 : -1))
+
+  // Backspace erases what the player wrote in an open cell.
+  const sudoku = read('sudoku')
+  const open = (sudoku.givens as number[]).indexOf(0)
+  values.set('play/sudoku', {
+    value: { shape: 'sudoku-1', value: { ...sudoku, selected: open, cells: (sudoku.cells as number[]).map((v, i) => (i === open ? 5 : v)) } },
+    version: 99,
+  })
+  expect(await press('play-sudoku', 'backspace')).toEqual({})
+  await settle()
+  expect((read('sudoku').cells as number[])[open]).toBe(0)
 })
 
 test('an arrow with a modifier held keeps its usual meaning', async () => {

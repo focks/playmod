@@ -2,14 +2,19 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, On } from 'claude-code'
 import type { Sudoku } from '../../types'
 import { cryptoRandom } from '../shared/random'
-import { conflicts, enterDigit, moveSelection, newSudoku, noteDigits, revealHint, selectCell, toggleNotes } from './game'
+import { centeredWidth } from '../layout'
+import { conflicts, enterDigit, moveSelection, newSudoku, noteDigits, revealHint, toggleNotes } from './game'
+import { numberArt } from '../g2048/tile'
+import { BOARD_COLOR, boardWidth, cellHeight, cellLook, cellWidth, GAP, LINE, LINE_COLOR } from './look'
 
-const PANE = 'play-sudoku'
+export const PANE_SUDOKU = 'play-sudoku'
+const PANE = PANE_SUDOKU
 const EMPTY: Sudoku = {
   givens: [], cells: [], solution: [], notes: [], selected: 0,
   noteMode: false, hints: 0, isComplete: false,
 }
 const gameAtom = atom({ plugin: 'play', key: 'sudoku' } as const, EMPTY, { shape: 'sudoku-1' })
+const BANDS = [0, 1, 2]
 const DIGITS = [1, 2, 3, 4, 5, 6, 7, 8, 9]
 const MOVES = [
   { key: 'up', hotkey: 'w', label: '↑ w', row: -1, col: 0 },
@@ -23,6 +28,16 @@ async function startNewGame($: EngineInterface): Promise<void> {
   await update($, gameAtom, () => game)
 }
 
+/** Moves the selected cell by a row and column step, staying on the grid. */
+export async function moveCursor($: EngineInterface, row: number, col: number): Promise<void> {
+  await update($, gameAtom, game => moveSelection(game, row, col))
+}
+
+/** Enters a digit in the selected cell; 0 erases it. */
+export async function enterNumber($: EngineInterface, digit: number): Promise<void> {
+  await update($, gameAtom, game => enterDigit(game, digit))
+}
+
 export async function startSudoku($: EngineInterface): Promise<void> {
   await $.command.register({ name: 'sudoku', description: 'Play Sudoku in a pane with pencil notes and local hints' })
 }
@@ -31,7 +46,7 @@ export async function openSudoku($: EngineInterface): Promise<{ text: string }> 
   if ((await read($, gameAtom)).cells.length === 0) await startNewGame($)
   const { isPlaced } = await $.ui.open({ id: PANE, title: 'Sudoku', focus: true })
   return { text: isPlaced
-    ? 'Sudoku is open: click a cell or use w a s d, 1–9 to fill, 0 to erase, m for notes, h for a local hint, n for a new puzzle.'
+    ? 'Sudoku is open: use the arrow keys or w a s d, 1 to 9 to fill, 0 to erase, m for notes, h for a local hint, n for a new puzzle.'
     : 'The Sudoku pane could not be placed on this surface.' }
 }
 
@@ -45,62 +60,79 @@ export function registerSudoku(on: On): void {
     const clashes = conflicts(game.cells)
     const filled = game.cells.filter(digit => digit !== 0).length
     const selectedNotes = noteDigits(game.notes[game.selected] ?? 0)
+    const k = cellHeight(e.props.bodyColumns, e.props.scroll.bodyRows)
+    const width = cellWidth(k)
     return (
       <Box flexDirection="column" gap={1}>
-        <Text bold>Sudoku · {filled}/81 filled · Hints {game.hints}</Text>
-        <Box flexDirection="column" alignSelf="flex-start">
-          {Array.from({ length: 3 }, (_, band) => (
-            <Box key={`band-${band}`} flexDirection="column" marginBottom={band < 2 ? 1 : 0}>
-              {Array.from({ length: 3 }, (_, line) => {
-                const row = band * 3 + line
-                return (
-                  <Box key={`row-${row}`} flexDirection="row" gap={1}>
-                    {Array.from({ length: 3 }, (_, stack) => (
-                      <Box key={`stack-${stack}`} flexDirection="row">
-                        {Array.from({ length: 3 }, (_, col) => {
+        <Text bold>{`Sudoku   Filled ${filled}/81   Hints ${game.hints}`}</Text>
+        <Box
+          flexDirection="column"
+          alignSelf="center"
+          alignItems="center"
+          width={centeredWidth(boardWidth(k), e.props.bodyColumns)}
+          backgroundColor={BOARD_COLOR}
+          paddingX={GAP}
+          paddingY={GAP}
+          rowGap={GAP}
+        >
+          {BANDS.map(band => (
+            <Box key={`band-${band}`} flexDirection="row" columnGap={GAP}>
+              {BANDS.map(stack => (
+                <Box key={`box-${band}-${stack}`} flexDirection="column" rowGap={LINE} backgroundColor={LINE_COLOR}>
+                  {BANDS.map(line => {
+                    const row = band * 3 + line
+                    return (
+                      <Box key={`row-${row}-${stack}`} flexDirection="row" columnGap={LINE}>
+                        {BANDS.map(col => {
                           const cell = row * 9 + stack * 3 + col
+                          const look = cellLook(game, cell, { clashes, room: width })
                           const value = game.cells[cell] ?? 0
-                          const mark = value === 0 ? (game.notes[cell] ? '·' : ' ') : String(value)
-                          const label = clashes.has(cell) ? `!${mark}!`
-                            : game.givens[cell] ? ` ${mark} ` : `(${mark})`
+                          // Large digits when the cell has room for them.
+                          const art = value === 0 ? null : numberArt(value, { width, height: k })
                           return (
-                            <Button key={`cell-${cell}`} label={label}
-                              variant={game.selected === cell ? 'primary' : undefined}
-                              onPress={() => update($, gameAtom, g => selectCell(g, cell))} />
+                            <Box key={`cell-${cell}`} width={width} height={k} backgroundColor={look.bg}
+                              flexDirection="column" justifyContent="center" alignItems="center">
+                              {(art ?? [look.text]).map(text => (
+                                <Text bold={look.bold} color={look.fg} backgroundColor={look.bg}>{text}</Text>
+                              ))}
+                            </Box>
                           )
                         })}
                       </Box>
-                    ))}
-                  </Box>
-                )
-              })}
+                    )
+                  })}
+                </Box>
+              ))}
             </Box>
           ))}
         </Box>
-        <Text color={game.isComplete ? 'success' : clashes.size > 0 ? 'error' : undefined}>
-          {game.isComplete ? 'Puzzle complete! Press n for a new puzzle.'
-            : clashes.size > 0 ? `${clashes.size} conflicting cells marked with !.`
-            : 'Given digits are fixed; your entries appear in parentheses.'}
-        </Text>
-        <Text>Row {Math.floor(game.selected / 9) + 1}, column {game.selected % 9 + 1} · {game.noteMode ? 'Notes' : 'Number'} mode · Notes: {selectedNotes || 'none'}</Text>
-        <Box flexDirection="row" flexWrap="wrap">
-          {DIGITS.map(digit => (
-            <Button key={`digit-${digit}`} label={String(digit)} hotkey={String(digit)}
-              onPress={() => update($, gameAtom, g => enterDigit(g, digit))} />
-          ))}
-          <Button key="erase" label="Erase (0)" hotkey="0" onPress={() => update($, gameAtom, g => enterDigit(g, 0))} />
+        <Box flexDirection="column">
+          <Text color={game.isComplete ? 'success' : clashes.size > 0 ? 'error' : undefined}
+            dimColor={!game.isComplete && clashes.size === 0}>
+            {game.isComplete ? 'Puzzle complete! Press n for a new puzzle.'
+              : clashes.size > 0 ? `${clashes.size} conflicting cells in red.`
+              : 'Arrows or w a s d move, 1 to 9 fill, 0 or Backspace erase, m notes, h hint, n new.'}
+          </Text>
+          <Text>{`Row ${Math.floor(game.selected / 9) + 1}, column ${game.selected % 9 + 1} · ${game.noteMode ? 'Notes' : 'Number'} mode · Notes: ${selectedNotes || 'none'}`}</Text>
         </Box>
-        <Box flexDirection="row" gap={1} flexWrap="wrap">
-          {MOVES.map(move => (
-            <Button key={move.key} label={move.label} hotkey={move.hotkey} autoFocus={move.key === 'up' ? true : undefined}
-              onPress={() => update($, gameAtom, g => moveSelection(g, move.row, move.col))} />
-          ))}
-        </Box>
-        <Box flexDirection="row" gap={1} flexWrap="wrap">
-          <Button key="notes" label={game.noteMode ? 'Notes on (m)' : 'Notes off (m)'} hotkey="m"
-            onPress={() => update($, gameAtom, toggleNotes)} />
-          <Button key="hint" label="Hint (h)" hotkey="h" onPress={() => update($, gameAtom, revealHint)} />
-          <Button key="new" label="New puzzle (n)" hotkey="n" onPress={() => startNewGame($)} />
+        <Box flexDirection="column">
+          <Box flexDirection="row" flexWrap="wrap">
+            {DIGITS.map(digit => (
+              <Button key={`digit-${digit}`} label={String(digit)} hotkey={String(digit)}
+                onPress={() => enterNumber($, digit)} />
+            ))}
+            <Button key="erase" label="Erase (0)" hotkey="0" onPress={() => enterNumber($, 0)} />
+          </Box>
+          <Box flexDirection="row" flexWrap="wrap">
+            {MOVES.map(move => (
+              <Button key={move.key} label={move.label} hotkey={move.hotkey} autoFocus={move.key === 'up' ? true : undefined}
+                onPress={() => moveCursor($, move.row, move.col)} />
+            ))}
+            <Button key="notes" label={game.noteMode ? 'Notes on (m)' : 'Notes off (m)'} hotkey="m"
+              onPress={() => update($, gameAtom, toggleNotes)} />
+            <Button key="hint" label="Hint (h)" hotkey="h" onPress={() => update($, gameAtom, revealHint)} />
+            <Button key="new" label="New puzzle (n)" hotkey="n" onPress={() => startNewGame($)} />
+          </Box>
         </Box>
       </Box>
     )

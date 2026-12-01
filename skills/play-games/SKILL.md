@@ -35,16 +35,16 @@ Tetris:
 - The game waits while the pane does not have focus
 
 Snake:
-- `w` `a` `s` `d` steer; reverse turns are ignored
+- Arrow keys or `w` `a` `s` `d` steer; reverse turns are ignored
 - `p` pauses, `n` starts a new game
 - The game waits while the pane does not have focus
 
 Sudoku:
-- Click a cell or use `w` `a` `s` `d` to select one
-- `1`–`9` enter a digit; `0` erases the entry or notes
+- Arrow keys or `w` `a` `s` `d` select a cell
+- `1` to `9` enter a digit; `0`, Backspace or Delete erases the entry or notes
 - `m` toggles pencil notes; the selected cell's notes are listed below the grid
 - `h` reveals a cell with a local hint (no model usage); `n` starts a new puzzle
-- Given digits cannot be edited; duplicate entries are marked with `!`
+- Given digits are bold and cannot be edited; your entries are blue; duplicates turn red
 
 Best scores for 2048, Tetris and Snake are kept across sessions.
 

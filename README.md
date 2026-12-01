@@ -33,7 +33,7 @@ Eat the orange food, grow your snake, and avoid the walls and your own body. Eve
 
 | Key | Action |
 | --- | --- |
-| `w` `a` `s` `d` | Steer up, left, down, right |
+| Arrow keys, or `w` `a` `s` `d` | Steer up, left, down, right |
 | `p` | Pause or resume |
 | `n` | New game |
 
@@ -41,13 +41,13 @@ Snake buffers two turns for quick corners and ignores reverse turns. Its board u
 
 ### `/play sudoku` (or `/sudoku`)
 
-A fresh 9×9 puzzle with exactly one solution, pencil notes, conflict markers, and local hints. Click a cell or move the selection with the keyboard. Given digits are fixed; your entries appear in parentheses and duplicates are marked with `!`. Pencil marks appear as a dot, with their digits listed below the grid when selected.
+A fresh 9×9 puzzle with exactly one solution, pencil notes, conflict markers, and local hints. Move the selection with the arrow keys. The board highlights the selected cell, its row, column and box, and every cell holding the same digit. Given digits are bold and fixed, your entries are blue, and duplicates turn red. Pencil marks show in the cell, and the selected cell's notes are listed below the grid.
 
 | Key | Action |
 | --- | --- |
-| `w` `a` `s` `d` | Select the cell above, left, below, right |
-| `1`–`9` | Enter a digit or toggle a pencil mark |
-| `0` | Erase the selected entry or its notes |
+| Arrow keys, or `w` `a` `s` `d` | Select the cell above, left, below, right |
+| `1` to `9` | Enter a digit or toggle a pencil mark |
+| `0`, Backspace or Delete | Erase the selected entry or its notes |
 | `m` | Toggle notes mode |
 | `h` | Reveal the selected cell, or the next unfinished cell |
 | `n` | New puzzle |

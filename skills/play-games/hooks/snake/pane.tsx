@@ -2,9 +2,11 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, On } from 'claude-code'
 import type { Direction, Snake } from '../../types'
 import { cryptoRandom } from '../shared/random'
-import { boardRuns, cellScale, newSnake, stepMs, steer, tick, togglePause } from './game'
+import { centeredWidth } from '../layout'
+import { boardRuns, cellScale, COLUMNS, newSnake, stepMs, steer, tick, togglePause } from './game'
 
-const PANE = 'play-snake'
+export const PANE_SNAKE = 'play-snake'
+const PANE = PANE_SNAKE
 const EMPTY: Snake = {
   body: [], direction: 'right', turns: [], food: null, score: 0, best: 0,
   isOver: false, hasWon: false, isPaused: false,
@@ -58,6 +60,11 @@ async function advance($: EngineInterface): Promise<void> {
   } finally { stepping = false }
 }
 
+/** Turns the snake; a turn it cannot take yet waits in its queue. */
+export async function steerSnake($: EngineInterface, direction: Direction): Promise<void> {
+  await update($, gameAtom, game => steer(game, direction))
+}
+
 export async function startSnake($: EngineInterface): Promise<void> {
   await $.command.register({ name: 'snake', description: 'Play Snake in a pane beside the chat' })
   lastStepAt = null
@@ -70,7 +77,7 @@ export async function openSnake($: EngineInterface): Promise<{ text: string }> {
   const { isPlaced } = await $.ui.open({ id: PANE, title: 'Snake', focus: true })
   running = isPlaced
   return { text: isPlaced
-    ? 'Snake is open: w a s d to steer, p to pause, n for a new game.'
+    ? 'Snake is open: arrow keys or w a s d to steer, p to pause, n for a new game.'
     : 'The Snake pane could not be placed on this surface.' }
 }
 
@@ -93,7 +100,12 @@ export function registerSnake(on: On): void {
         <Box flexDirection="row" gap={2}>
           <Text bold>Score {game.score}</Text><Text dimColor>Best {game.best}</Text>
         </Box>
-        <Box flexDirection="column" alignSelf="flex-start">
+        <Box
+          flexDirection="column"
+          alignSelf="center"
+          alignItems="center"
+          width={centeredWidth(COLUMNS * 2 * k, e.props.bodyColumns)}
+        >
           {rows.flatMap((runs, row) => Array.from({ length: k }, (_, line) => (
             <Box key={`row-${row}-${line}`} flexDirection="row">
               {runs.map((run, i) => (
@@ -106,7 +118,7 @@ export function registerSnake(on: On): void {
         <Box flexDirection="row" gap={1}>
           {CONTROLS.map(control => (
             <Button key={`move-${control.dir}`} label={control.label} hotkey={control.key}
-              autoFocus={control.dir === 'up' ? true : undefined} onPress={() => update($, gameAtom, g => steer(g, control.dir))} />
+              autoFocus={control.dir === 'up' ? true : undefined} onPress={() => steerSnake($, control.dir)} />
           ))}
         </Box>
         <Box flexDirection="row" gap={1}>

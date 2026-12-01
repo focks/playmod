@@ -6,6 +6,16 @@ import { move, PANE_2048 } from './g2048/pane'
 import { cryptoRandom, hardDrop, moveLeft, moveRight, rotate, softDrop } from './tetris/game'
 import type { Random } from './tetris/game'
 import { act, PANE_TETRIS } from './tetris/pane'
+import { PANE_SNAKE, steerSnake } from './snake/pane'
+import { enterNumber, moveCursor, PANE_SUDOKU } from './sudoku/pane'
+
+// Sudoku moves the selected cell one step: [row, column].
+const SUDOKU_STEPS: Record<Direction, readonly [number, number]> = {
+  up: [-1, 0],
+  down: [1, 0],
+  left: [0, -1],
+  right: [0, 1],
+}
 
 const TETRIS_KEYS: Record<string, (game: Tetris, random: Random) => Tetris> = {
   left: moveLeft,
@@ -16,7 +26,7 @@ const TETRIS_KEYS: Record<string, (game: Tetris, random: Random) => Tetris> = {
 }
 
 /**
- * Arrow keys (and space in Tetris) play while a game's pane has the keyboard.
+ * Arrow keys (and space in Tetris) play every game while its pane has the keyboard.
  * Taking them also stops Left from leaving the pane. With a modifier held, a
  * key keeps its usual meaning. Needs a Claude Code build with the `ui.key`
  * event (2.1.333 or newer).
@@ -42,6 +52,38 @@ export function registerKeys(on: On): void {
         return next(e)
       }
       void act($, game => change(game, cryptoRandom)).catch(() => undefined)
+      return {}
+    })
+  }
+
+  for (const dir of DIRECTIONS) {
+    on('ui.key', { component: 'Pane', requestId: PANE_SNAKE, key: dir }, async ($, e, next) => {
+      if (e.ctrl || e.shift || e.meta) {
+        return next(e)
+      }
+      void steerSnake($, dir).catch(() => undefined)
+      return {}
+    })
+  }
+
+  for (const dir of DIRECTIONS) {
+    const [row, col] = SUDOKU_STEPS[dir]
+    on('ui.key', { component: 'Pane', requestId: PANE_SUDOKU, key: dir }, async ($, e, next) => {
+      if (e.ctrl || e.shift || e.meta) {
+        return next(e)
+      }
+      void moveCursor($, row, col).catch(() => undefined)
+      return {}
+    })
+  }
+
+  // Backspace and Delete erase the selected Sudoku cell, as 0 does.
+  for (const key of ['backspace', 'delete']) {
+    on('ui.key', { component: 'Pane', requestId: PANE_SUDOKU, key }, async ($, e, next) => {
+      if (e.ctrl || e.shift || e.meta) {
+        return next(e)
+      }
+      void enterNumber($, 0).catch(() => undefined)
       return {}
     })
   }

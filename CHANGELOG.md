@@ -2,6 +2,9 @@
 
 ## 0.2.0
 
+- Arrow keys play Snake and Sudoku too, so Left no longer leaves their panes for the session switcher; Backspace and Delete erase in Sudoku.
+- Sudoku draws a real board: highlighted row, column, box and matching digits, bold givens, blue entries, red conflicts, no buttons on the grid.
+- The Snake and Sudoku boards sit centered with equal gaps, like 2048 and Tetris.
 - Rename the plugin and main command to `play` and `/play`; organize its skill under `skills/play-games/`.
 - Add `/snake`: buffered steering, increasing speed, compact rendering, bounded food placement, pause while unfocused, and a saved best score.
 - Add `/sudoku`: generated puzzles with a single solution, pencil notes, conflict markers, local hints, and mouse and keyboard controls.
