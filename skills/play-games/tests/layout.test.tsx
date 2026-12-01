@@ -4,6 +4,10 @@ import { boardWidth, tileSize } from '../hooks/g2048/tile'
 import { centeredWidth } from '../hooks/layout'
 import { cellScale, panelWidth, rowWidth } from '../hooks/tetris/game'
 
+// Drawing a pane through the engine is slow on a busy machine; the kit's
+// default 5 s limit then fails tests that pass on their own.
+const PANE_TIMEOUT = { timeoutMs: 15_000 }
+
 const SURFACES = ['terminal', 'desktop'] as const
 
 const pane = (requestId: string, title: string, bodyColumns: number) =>
@@ -46,7 +50,7 @@ test('the Tetris board and panel never outgrow the pane, and the panel width is 
   expect(cellScale(57, 200)).toBe(1)
 })
 
-test('both boards sit centered with equal gaps, at even and odd pane widths', async ($, on) => {
+test('both boards sit centered with equal gaps, at even and odd pane widths', PANE_TIMEOUT, async ($, on) => {
   on('command.register', (_, e) => ({ value: { command: e.name } }))
   mock.store(on)
   on('session.start', (_, e) => ({ cwd: e.cwd }))

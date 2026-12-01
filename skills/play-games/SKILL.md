@@ -1,6 +1,6 @@
 ---
 name: play-games
-description: Use when the user wants to play a game in Claude Code such as 2048, Tetris, Snake, Sudoku, Bounce, Pong or tic-tac-toe, or asks how to start one.
+description: Use when the user wants to play a game in Claude Code such as 2048, Tetris, Snake, Sudoku, Bounce, Pong, tic-tac-toe or Tic-Tac-Go, or asks how to start one.
 ---
 
 # play
@@ -18,6 +18,7 @@ play adds small games that open in a pane beside the chat.
 | `/play bounce` or `/bounce` | Brick breaker with a paddle, three lives and faster levels |
 | `/play pong` or `/pong` | Pong against a beatable computer paddle, first to 7 |
 | `/play tictactoe`, `/tictactoe` or `/ttt` | Tic-tac-toe against the computer, easy or unbeatable |
+| `/play tictacgo`, `/tictacgo` or `/ttg` | Tic-Tac-Go, a push puzzle: line up three Os, never three Xs |
 | `/play` | Lists the games |
 
 ## How to help
@@ -66,7 +67,12 @@ Tic-tac-toe:
 - `1` to `9` place directly, in keypad order (1 is the top left)
 - `l` switches between Easy and Hard; `x` swaps sides (the computer then opens as X); `n` starts a new game
 
-Best scores for 2048, Tetris, Snake and Bounce, the games won in Pong, and the wins, losses and draws in Tic-tac-toe are kept across sessions.
+Tic-Tac-Go:
+- Arrow keys or `w` `a` `s` `d` move you; walking into an X or O tile pushes it one cell if the cell behind is empty
+- Three Os in a line (you count as one) solve the level; three Xs in a line lose
+- `u` or Backspace undoes a move, `r` resets the level, `[` and `]` change level
+
+Best scores for 2048, Tetris, Snake and Bounce, the games won in Pong, the wins, losses and draws in Tic-tac-toe, and the solved levels and fewest moves in Tic-Tac-Go are kept across sessions.
 
 ## If a command is missing
 

@@ -11,6 +11,7 @@ import { nudgePlayer, PANE_PONG, servePong } from './pong/pane'
 import { PANE_SNAKE, steerSnake } from './snake/pane'
 import { enterNumber, moveCursor, PANE_SUDOKU } from './sudoku/pane'
 import { moveMark, PANE_TICTACTOE, placeAtCursor } from './tictactoe/pane'
+import { PANE_TICTACGO, stepPlayer, undoMove } from './tictacgo/pane'
 
 // Sudoku and Tic-tac-toe move their cursor one step: [row, column].
 const SUDOKU_STEPS: Record<Direction, readonly [number, number]> = {
@@ -152,4 +153,23 @@ export function registerKeys(on: On): void {
       return {}
     })
   }
+
+  // Tic-Tac-Go: arrows move and push; Backspace undoes.
+  for (const dir of DIRECTIONS) {
+    on('ui.key', { component: 'Pane', requestId: PANE_TICTACGO, key: dir }, async ($, e, next) => {
+      if (e.ctrl || e.shift || e.meta) {
+        return next(e)
+      }
+      void stepPlayer($, dir satisfies Direction).catch(() => undefined)
+      return {}
+    })
+  }
+
+  on('ui.key', { component: 'Pane', requestId: PANE_TICTACGO, key: 'backspace' }, async ($, e, next) => {
+    if (e.ctrl || e.shift || e.meta) {
+      return next(e)
+    }
+    void undoMove($).catch(() => undefined)
+    return {}
+  })
 }

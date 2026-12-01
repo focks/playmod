@@ -2,6 +2,8 @@ import { expect, test } from 'claude-code/testing'
 
 import { registerKeys } from '../hooks/keys'
 import { register } from '../hooks/register'
+import { LEVELS } from '../hooks/tictacgo/levels'
+import { solve } from '../hooks/tictacgo/solver'
 
 // The test kit raises no `ui.key`, so the key hooks are taken from
 // `registerKeys` and called the way the engine calls them, on a `$` whose
@@ -66,7 +68,7 @@ async function started() {
   const game = capture(on => register(on, {} as never))
   const next = async () => ({}) as Record<string, never>
   await game.get('session.start::')?.(engine.$, { cwd: '/' }, next)
-  for (const command of ['tetris', 'snake', 'sudoku', 'bounce', 'pong', 'tictactoe']) {
+  for (const command of ['tetris', 'snake', 'sudoku', 'bounce', 'pong', 'tictactoe', 'tictacgo']) {
     await game.get(`command.run:${command}:`)?.(engine.$, { command, args: '' }, next)
   }
   return engine
@@ -101,6 +103,11 @@ test('the arrow keys and space each have a hook on their pane', () => {
     'ui.key:play-tetris:right',
     'ui.key:play-tetris:space',
     'ui.key:play-tetris:up',
+    'ui.key:play-tictacgo:backspace',
+    'ui.key:play-tictacgo:down',
+    'ui.key:play-tictacgo:left',
+    'ui.key:play-tictacgo:right',
+    'ui.key:play-tictacgo:up',
     'ui.key:play-tictactoe:down',
     'ui.key:play-tictactoe:left',
     'ui.key:play-tictactoe:return',
@@ -219,6 +226,37 @@ test('arrows move the Tic-tac-toe cursor and Enter or Space places a mark', asyn
   await settle()
   expect(read().cells.filter(c => c === 'X')).toHaveLength(2)
   expect(free).toBeGreaterThanOrEqual(0)
+})
+
+test('arrows move the Tic-Tac-Go player and Backspace undoes the move', async () => {
+  const { $, values } = await started()
+  const keys = capture(registerKeys)
+  let passedOn = 0
+  const next = async () => {
+    passedOn += 1
+    return {}
+  }
+  const press = (key: string, extra: Record<string, unknown> = {}) =>
+    keys.get(`ui.key:play-tictacgo:${key}`)?.($, { key, component: 'Pane', requestId: 'play-tictacgo', ...extra }, next)
+  const read = () =>
+    (values.get('play/tictacgo')?.value as { value: { player: number; moves: number; history: unknown[] } }).value
+
+  const start = read()
+  expect(start.moves).toBe(0)
+  const first = solve(LEVELS[0]!)![0]!
+  expect(await press(first)).toEqual({})
+  await settle()
+  expect(read().moves).toBe(1)
+  expect(read().player).not.toBe(start.player)
+  expect(await press('backspace')).toEqual({})
+  await settle()
+  expect(read().moves).toBe(0)
+  expect(read().player).toBe(start.player)
+
+  expect(await press(first, { ctrl: true })).toBeDefined()
+  await settle()
+  expect(passedOn).toBe(1)
+  expect(read().moves).toBe(0)
 })
 
 test('Left and Right move the Bounce paddle; Space and Up launch the ball', async () => {

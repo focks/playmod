@@ -76,14 +76,27 @@ export function place(game: TicTacToe, cell: number): TicTacToe {
 }
 
 /** Value of the board for `me`: a quicker win, and a slower loss, score higher. */
+// Scores already searched, by board, side to move, computer side and depth. The
+// game has a few thousand reachable boards, so the cache stays small, and it
+// turns a full search from about half a million positions into a few thousand.
+const scored = new Map<string, number>()
+
 function minimax(cells: Cells, toMove: Mark, me: Mark, depth: number): number {
+  const key = `${cells.join(',')}|${toMove}|${me}|${depth}`
+  const known = scored.get(key)
+  if (known !== undefined) return known
   const { winner } = winnerOf(cells)
-  if (winner === me) return 10 - depth
-  if (winner === 'draw') return 0
-  if (winner !== null) return depth - 10
-  const scores = emptyCells(cells).map(cell =>
-    minimax(withMark(cells, cell, toMove), other(toMove), me, depth + 1))
-  return toMove === me ? Math.max(...scores) : Math.min(...scores)
+  const score =
+    winner === me ? 10 - depth
+    : winner === 'draw' ? 0
+    : winner !== null ? depth - 10
+    : (() => {
+        const scores = emptyCells(cells).map(cell =>
+          minimax(withMark(cells, cell, toMove), other(toMove), me, depth + 1))
+        return toMove === me ? Math.max(...scores) : Math.min(...scores)
+      })()
+  scored.set(key, score)
+  return score
 }
 
 function winningCell(cells: Cells, who: Mark): number | undefined {

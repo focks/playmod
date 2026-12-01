@@ -2,6 +2,10 @@ import { expect, mock, test } from 'claude-code/testing'
 import type { Engine, Mounted } from 'claude-code/testing'
 import type { On } from 'claude-code'
 
+// Drawing a pane through the engine is slow on a busy machine; the kit's
+// default 5 s limit then fails tests that pass on their own.
+const PANE_TIMEOUT = { timeoutMs: 15_000 }
+
 
 const PANE = {
   plugin: 'play',
@@ -55,7 +59,7 @@ const solid = async (ui: Ui): Promise<number[]> =>
 
 const text = async (ui: Ui, pattern: RegExp) => (await ui.find({ type: 'Text', text: pattern }))?.text
 
-test('the /tetris command opens the pane and starts a game', async ($, on) => {
+test('the /tetris command opens the pane and starts a game', PANE_TIMEOUT, async ($, on) => {
   const { mount } = await setup($, on)
   const ui = await mount('terminal')
   expect((await solid(ui)).length).toBe(4)
@@ -64,7 +68,7 @@ test('the /tetris command opens the pane and starts a game', async ($, on) => {
   await ui.unmount()
 })
 
-test('the command reports a pane that could not be placed', async ($, on) => {
+test('the command reports a pane that could not be placed', PANE_TIMEOUT, async ($, on) => {
   on('command.register', () => ({ value: { command: 'tetris' } }))
   on('ui.open', () => ({ value: { isPlaced: false, reason: 'no-surface' } }))
   mock.store(on)
@@ -74,7 +78,7 @@ test('the command reports a pane that could not be placed', async ($, on) => {
   expect(result.text).toBe('The Tetris pane could not be placed on this surface.')
 })
 
-test('the pane draws 200 square cells and the side panel, on each surface', async ($, on) => {
+test('the pane draws 200 square cells and the side panel, on each surface', PANE_TIMEOUT, async ($, on) => {
   const { mount } = await setup($, on)
   for (const surface of SURFACES) {
     const ui = await mount(surface)
@@ -93,7 +97,7 @@ test('the pane draws 200 square cells and the side panel, on each surface', asyn
   }
 })
 
-test('a larger pane draws larger cells', async ($, on) => {
+test('a larger pane draws larger cells', PANE_TIMEOUT, async ($, on) => {
   const { mount } = await setup($, on)
   const ui = await mount('terminal', { bodyColumns: 120, scroll: { offset: 0, bodyRows: 60 } })
   const sizes = [...(await cellBoxes(ui)), ...(await cellBoxes(ui, 'next-'))]
@@ -101,7 +105,7 @@ test('a larger pane draws larger cells', async ($, on) => {
   await ui.unmount()
 })
 
-test('the best score is read from the store', async ($, on) => {
+test('the best score is read from the store', PANE_TIMEOUT, async ($, on) => {
   on('command.register', () => ({ value: { command: 'tetris' } }))
   on('ui.open', () => ({ value: { isPlaced: true } }))
   mock.store(on, { bestTetris: 1200 })
@@ -113,7 +117,7 @@ test('the best score is read from the store', async ($, on) => {
   await ui.unmount()
 })
 
-test('left and right move the piece a column; rotate turns it', async ($, on) => {
+test('left and right move the piece a column; rotate turns it', PANE_TIMEOUT, async ($, on) => {
     const { mount } = await setup($, on)
   const ui = await mount('terminal')
   const start = await solid(ui)
@@ -137,7 +141,7 @@ test('left and right move the piece a column; rotate turns it', async ($, on) =>
   await ui.unmount()
 })
 
-test('a hard drop scores and locks the piece at the bottom', async ($, on) => {
+test('a hard drop scores and locks the piece at the bottom', PANE_TIMEOUT, async ($, on) => {
     const { mount } = await setup($, on)
   const ui = await mount('desktop')
   await ui.press({ key: 'drop' })
@@ -147,7 +151,7 @@ test('a hard drop scores and locks the piece at the bottom', async ($, on) => {
   await ui.unmount()
 })
 
-test('pause freezes the label and status; new game starts over', async ($, on) => {
+test('pause freezes the label and status; new game starts over', PANE_TIMEOUT, async ($, on) => {
     const { mount } = await setup($, on)
   const ui = await mount('terminal')
   await ui.press({ key: 'drop' })
@@ -166,7 +170,7 @@ test('pause freezes the label and status; new game starts over', async ($, on) =
   await ui.unmount()
 })
 
-test('the status line follows focus and the game ending', async ($, on) => {
+test('the status line follows focus and the game ending', PANE_TIMEOUT, async ($, on) => {
     const { mount } = await setup($, on)
   const away = await mount('terminal', { isFocused: false })
   expect(await text(away, /^Focus this pane/)).toBeDefined()
@@ -183,7 +187,7 @@ test('the status line follows focus and the game ending', async ($, on) => {
   await ui.unmount()
 })
 
-test('gravity moves a focused pane\'s piece down and waits while it is away', async ($, on) => {
+test('gravity moves a focused pane\'s piece down and waits while it is away', PANE_TIMEOUT, async ($, on) => {
   const clock = mock.clock(on, { now: 5_000 })
   let isFocused = false
   on('ui.panes', () => ({ value: [{ ...OPEN_PANE, isFocused }] }))

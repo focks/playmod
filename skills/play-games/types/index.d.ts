@@ -121,6 +121,26 @@ export type TicTacToe = {
   tally: { wins: number; losses: number; draws: number }
 }
 
+/** One cell of Tic-Tac-Go's tile layer: empty, a fixed wall, or an X or O tile. The player is tracked apart. */
+export type TtgCell = '' | 'W' | 'X' | 'O'
+
+export type TicTacGo = {
+  /** Zero-based index of the level being played. */
+  level: number
+  /** The level's tile layer, row by row from the top; empty until a game has been started. */
+  cells: readonly TtgCell[]
+  /** Board index of the player, an O with eyes. */
+  player: number
+  /** Every state before a move, oldest first; undo pops the last. */
+  history: readonly { cells: readonly TtgCell[]; player: number }[]
+  moves: number
+  status: 'playing' | 'won' | 'lost'
+  /** Per level, whether it has been solved; kept across sessions. */
+  solved: readonly boolean[]
+  /** Per level, the fewest moves of a solve, else null; kept across sessions. */
+  best: readonly (number | null)[]
+}
+
 declare module 'claude-code' {
   interface PluginState {
     play: {
@@ -132,6 +152,7 @@ declare module 'claude-code' {
       pong: Shaped<Pong>
       sudoku: Shaped<Sudoku>
       tictactoe: Shaped<TicTacToe>
+      tictacgo: Shaped<TicTacGo>
     }
   }
 }

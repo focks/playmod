@@ -1,6 +1,10 @@
 import { expect, mock, test } from 'claude-code/testing'
 import type { ModelCompleteResult } from 'claude-code'
 
+// Drawing a pane through the engine is slow on a busy machine; the kit's
+// default 5 s limit then fails tests that pass on their own.
+const PANE_TIMEOUT = { timeoutMs: 15_000 }
+
 
 const PANE = {
   plugin: 'play',
@@ -37,7 +41,7 @@ const tiles = async (ui: { find: (q: { key: string }) => Promise<{ text: string 
     Array.from({ length: 16 }, async (_, i) => ((await ui.find({ key: `tile-${i}` }))?.text ?? '').trim()),
   )
 
-test('the best score is read from the store', async ($, on) => {
+test('the best score is read from the store', PANE_TIMEOUT, async ($, on) => {
   on('command.register', () => ({ value: { command: '2048' } }))
   mock.store(on, { best2048: 4096 })
   on('session.start', (_, e) => ({ cwd: e.cwd }))
@@ -48,7 +52,7 @@ test('the best score is read from the store', async ($, on) => {
   await ui.unmount()
 })
 
-test('a store that fails still starts a game', async ($, on) => {
+test('a store that fails still starts a game', PANE_TIMEOUT, async ($, on) => {
   on('command.register', () => ({ value: { command: '2048' } }))
   on('store.get', () => {
     throw new Error('store down')
@@ -61,7 +65,7 @@ test('a store that fails still starts a game', async ($, on) => {
   await ui.unmount()
 })
 
-test('a new game shows two tiles and a zero score, on each surface', async ($, on) => {
+test('a new game shows two tiles and a zero score, on each surface', PANE_TIMEOUT, async ($, on) => {
   on('command.register', () => ({ value: { command: '2048' } }))
   mock.store(on)
   on('session.start', (_, e) => ({ cwd: e.cwd }))
@@ -89,7 +93,7 @@ test('a new game shows two tiles and a zero score, on each surface', async ($, o
   }
 })
 
-test('the bulb asks Claude and shows its move', async ($, on) => {
+test('the bulb asks Claude and shows its move', PANE_TIMEOUT, async ($, on) => {
   const prompts: string[] = []
   on('command.register', () => ({ value: { command: '2048' } }))
   mock.store(on)
@@ -114,7 +118,7 @@ test('the bulb asks Claude and shows its move', async ($, on) => {
   await ui.unmount()
 })
 
-test('when Claude cannot answer, local search gives the hint', async ($, on) => {
+test('when Claude cannot answer, local search gives the hint', PANE_TIMEOUT, async ($, on) => {
   on('command.register', () => ({ value: { command: '2048' } }))
   mock.store(on)
   on('session.start', (_, e) => ({ cwd: e.cwd }))
@@ -129,7 +133,7 @@ test('when Claude cannot answer, local search gives the hint', async ($, on) => 
   await ui.unmount()
 })
 
-test('a failed hint can be asked again on the same board', async ($, on) => {
+test('a failed hint can be asked again on the same board', PANE_TIMEOUT, async ($, on) => {
   let calls = 0
   on('command.register', () => ({ value: { command: '2048' } }))
   mock.store(on)
@@ -157,7 +161,7 @@ test('a failed hint can be asked again on the same board', async ($, on) => {
   await ui.unmount()
 })
 
-test('a move adds a tile and clears the hint; new game starts over', async ($, on) => {
+test('a move adds a tile and clears the hint; new game starts over', PANE_TIMEOUT, async ($, on) => {
   on('command.register', () => ({ value: { command: '2048' } }))
   mock.store(on)
   on('session.start', (_, e) => ({ cwd: e.cwd }))
@@ -193,7 +197,7 @@ test('a move adds a tile and clears the hint; new game starts over', async ($, o
   await ui.unmount()
 })
 
-test('a larger pane draws larger square tiles and larger digits', async ($, on) => {
+test('a larger pane draws larger square tiles and larger digits', PANE_TIMEOUT, async ($, on) => {
   on('command.register', () => ({ value: { command: '2048' } }))
   mock.store(on)
   on('session.start', (_, e) => ({ cwd: e.cwd }))

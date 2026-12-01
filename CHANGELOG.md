@@ -2,6 +2,7 @@
 
 ## 0.2.0
 
+- Add `/tictacgo` (`/ttg`): a push puzzle modelled on Google's Tic-Tac-Go, with 12 original levels checked solvable by a solver, par moves, unlimited undo, and progress kept across sessions.
 - Add `/tictactoe` (`/ttt`): three in a row against an easy or unbeatable computer, large marks, keypad and arrow controls, and a win, loss and draw tally kept across sessions.
 - Add `/pong`: rally against a beatable computer paddle, first to 7, with arrow keys, serving, pause, and games won kept across sessions.
 - Add `/bounce`: a brick breaker with a paddle, five rows of bricks, three lives, faster levels, arrow keys, and a saved best score.

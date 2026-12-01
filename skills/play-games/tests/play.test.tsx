@@ -2,6 +2,10 @@ import { expect, mock, test } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
 import type { On } from 'claude-code'
 
+// Drawing a pane through the engine is slow on a busy machine; the kit's
+// default 5 s limit then fails tests that pass on their own.
+const PANE_TIMEOUT = { timeoutMs: 15_000 }
+
 const run = (args: string) =>
   ({
     command: 'play',
@@ -26,9 +30,9 @@ async function start($: Engine, on: On, refuse: readonly string[] = []) {
   return registered
 }
 
-test('/play opens all seven games', async ($, on) => {
+test('/play opens all eight games', PANE_TIMEOUT, async ($, on) => {
   const registered = await start($, on)
-  expect([...registered].sort()).toEqual(['2048', 'bounce', 'play', 'pong', 'snake', 'sudoku', 'tetris', 'tictactoe'])
+  expect([...registered].sort()).toEqual(['2048', 'bounce', 'play', 'pong', 'snake', 'sudoku', 'tetris', 'tictacgo', 'tictactoe'])
 
   expect((await $.command.run(run('2048'))).text).toContain('2048 is open')
   expect((await $.command.run(run('  Tetris '))).text).toContain('Tetris is open')
@@ -39,9 +43,12 @@ test('/play opens all seven games', async ($, on) => {
   for (const name of ['tictactoe', ' TTT ', 'tic-tac-toe']) {
     expect((await $.command.run(run(name))).text).toContain('Tic-tac-toe is open')
   }
+  for (const name of ['tictacgo', ' TTG ', 'tic-tac-go']) {
+    expect((await $.command.run(run(name))).text).toContain('Tic-Tac-Go is open')
+  }
 })
 
-test('/play alone, or with an unknown game, lists the games', async ($, on) => {
+test('/play alone, or with an unknown game, lists the games', PANE_TIMEOUT, async ($, on) => {
   await start($, on)
   const listing = (await $.command.run(run(''))).text
   expect(listing).toContain('/play 2048')
@@ -51,10 +58,11 @@ test('/play alone, or with an unknown game, lists the games', async ($, on) => {
   expect(listing).toContain('/play bounce')
   expect(listing).toContain('/play pong')
   expect(listing).toContain('/play tictactoe')
+  expect(listing).toContain('/play tictacgo')
   expect((await $.command.run(run('chess'))).text).toMatch(/^No game called "chess"/)
 })
 
-test('all game commands still register when /play is taken', async ($, on) => {
+test('all game commands still register when /play is taken', PANE_TIMEOUT, async ($, on) => {
   const registered = await start($, on, ['play'])
-  expect([...registered].sort()).toEqual(['2048', 'bounce', 'pong', 'snake', 'sudoku', 'tetris', 'tictactoe'])
+  expect([...registered].sort()).toEqual(['2048', 'bounce', 'pong', 'snake', 'sudoku', 'tetris', 'tictacgo', 'tictactoe'])
 })

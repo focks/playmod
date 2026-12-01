@@ -4,6 +4,10 @@ import type { Engine, Mounted } from 'claude-code/testing'
 import { mock } from 'claude-code/testing'
 import { BALL_COLOR, FIELD_COLOR, NET_COLOR, PADDLE_COLOR } from '../hooks/pong/game'
 
+// Drawing a pane through the engine is slow on a busy machine; the kit's
+// default 5 s limit then fails tests that pass on their own.
+const PANE_TIMEOUT = { timeoutMs: 15_000 }
+
 const PANE = {
   plugin: 'play', component: 'Pane', requestId: 'play-pong',
   props: { title: 'Pong', isFocused: true, bodyColumns: 80, placement: 'dock',
@@ -35,7 +39,7 @@ async function setup($: Engine, on: On, wins = 0, isPlaced = true) {
       (await $.ui.mount({ ...PANE, surface, props: { ...PANE.props, ...props } })) as unknown as Ui }
 }
 
-test('/pong opens and draws the field, paddles and ball on both surfaces with the stored wins', async ($, on) => {
+test('/pong opens and draws the field, paddles and ball on both surfaces with the stored wins', PANE_TIMEOUT, async ($, on) => {
   const { mount, result } = await setup($, on, 4)
   expect(result.text).toContain('Pong is open')
   for (const surface of ['terminal', 'desktop'] as const) {
@@ -54,7 +58,7 @@ test('/pong opens and draws the field, paddles and ball on both surfaces with th
   }
 })
 
-test('the field sits centered with equal gaps at even and odd pane widths', async ($, on) => {
+test('the field sits centered with equal gaps at even and odd pane widths', PANE_TIMEOUT, async ($, on) => {
   const { mount } = await setup($, on)
   for (const surface of ['terminal', 'desktop'] as const) {
     for (const columns of [88, 89]) {
@@ -70,7 +74,7 @@ test('the field sits centered with equal gaps at even and odd pane widths', asyn
   }
 })
 
-test('buttons move the paddle, serve, pause and start a new game', async ($, on) => {
+test('buttons move the paddle, serve, pause and start a new game', PANE_TIMEOUT, async ($, on) => {
   const { mount, clock } = await setup($, on, 5)
   const ui = await mount('terminal')
   const start = await board(ui)
@@ -97,7 +101,7 @@ test('buttons move the paddle, serve, pause and start a new game', async ($, on)
   await ui.unmount()
 })
 
-test('the ball moves only while the pane is focused and a ball is served', async ($, on) => {
+test('the ball moves only while the pane is focused and a ball is served', PANE_TIMEOUT, async ($, on) => {
   const { clock, focus, mount } = await setup($, on)
   const ui = await mount('terminal')
   const waiting = await board(ui)
@@ -120,7 +124,7 @@ test('the ball moves only while the pane is focused and a ball is served', async
   await ui.unmount()
 })
 
-test('a rally runs to a point: the score line updates and the loser serves', async ($, on) => {
+test('a rally runs to a point: the score line updates and the loser serves', PANE_TIMEOUT, async ($, on) => {
   const { clock, mount } = await setup($, on)
   const ui = await mount('terminal')
   await ui.press({ key: 'serve' })
@@ -131,7 +135,7 @@ test('a rally runs to a point: the score line updates and the loser serves', asy
   await ui.unmount()
 })
 
-test('reopening keeps the game', async ($, on) => {
+test('reopening keeps the game', PANE_TIMEOUT, async ($, on) => {
   const { mount, clock } = await setup($, on)
   const ui = await mount('terminal')
   await ui.press({ key: 'serve' })
@@ -142,7 +146,7 @@ test('reopening keeps the game', async ($, on) => {
   await ui.unmount()
 })
 
-test('reports an unavailable pane and an unfocused status', async ($, on) => {
+test('reports an unavailable pane and an unfocused status', PANE_TIMEOUT, async ($, on) => {
   const { result, mount } = await setup($, on, 0, false)
   expect(result.text).toBe('The Pong pane could not be placed on this surface.')
   const ui = await mount('terminal', { isFocused: false })
@@ -150,7 +154,7 @@ test('reports an unavailable pane and an unfocused status', async ($, on) => {
   await ui.unmount()
 })
 
-test('the timer stays dormant before opening and stops polling after the pane closes', async ($, on) => {
+test('the timer stays dormant before opening and stops polling after the pane closes', PANE_TIMEOUT, async ($, on) => {
   const clock = mock.clock(on, { now: 5_000 })
   let queries = 0
   on('command.register', (_, e) => ({ value: { command: e.name } }))

@@ -1,6 +1,6 @@
 # play
 
-Small games for Claude Code, played in a pane beside the chat. Type `/play 2048`, `/play tetris`, `/play snake`, `/play sudoku`, `/play bounce`, `/play pong` or `/play tictactoe` and play while Claude works. Each game also has a short command: `/2048`, `/tetris`, `/snake`, `/sudoku`, `/bounce`, `/pong` and `/tictactoe` (or `/ttt`).
+Small games for Claude Code, played in a pane beside the chat. Type `/play 2048`, `/play tetris`, `/play snake`, `/play sudoku`, `/play bounce`, `/play pong`, `/play tictactoe` or `/play tictacgo` and play while Claude works. Each game also has a short command: `/2048`, `/tetris`, `/snake`, `/sudoku`, `/bounce`, `/pong`, `/tictactoe` (or `/ttt`) and `/tictacgo` (or `/ttg`).
 
 ## Games
 
@@ -74,6 +74,17 @@ Three in a row against the computer, on a 3×3 board with large block marks that
 | `x` | Swap sides and start a new game |
 | `n` | New game |
 
+### `/play tictacgo` (or `/tictacgo`, `/ttg`)
+
+A push puzzle modelled on Google's daily Tic-Tac-Go, with 12 original levels (not Google's boards) from a one-move opener to a 26-move finale. Each move steps you one cell up, down, left or right, and you are an O with eyes. Walking into an X or O tile pushes it one cell the same way, but only when the cell behind it is empty and on the board: there are no chain pushes and no pulling. Walls and the edge stop you, and a blocked step does not count as a move. Line up three Os, horizontally or vertically (not diagonally), with yourself counting as one, to solve the level; four or more in a line count too. Three Xs in a line lose, and a move that makes both lines is a loss. A solved or lost board freezes until you undo, reset or change level. Undo is unlimited and reverts one move at a time, a winning or losing move included. Every level shows its par, the fewest moves possible, which a solver checked when the levels were made. Levels are not locked, and the levels you solved and your fewest moves on each are kept across sessions.
+
+| Key | Action |
+| --- | --- |
+| Arrow keys, or `w` `a` `s` `d` | Move up, left, down, right, pushing a tile |
+| `u`, or Backspace | Undo the last move |
+| `r` | Reset the level |
+| `[` and `]` | Previous and next level |
+
 ### `/play sudoku` (or `/sudoku`)
 
 A fresh 9×9 puzzle with exactly one solution, pencil notes, conflict markers, and local hints. Move the selection with the arrow keys. The board highlights the selected cell, its row, column and box, and every cell holding the same digit. Given digits are bold and fixed, your entries are blue, and duplicates turn red. Pencil marks show in the cell, and the selected cell's notes are listed below the grid.
@@ -145,7 +156,7 @@ The plugin is now named `play`, and its skill folder is `play-games`. Remove the
 2. Check that the mod loaded: `claude plugin list` should show `play@skills-dir` with `Status: loaded`. If it is missing, check the folder exists: `ls ~/.claude/skills/play-games/.claude-plugin/plugin.json` (or `.claude/skills/play-games/` in the project for a project install).
 3. Install for Claude Code: pass `-a claude-code` to `npx skills add`. Without `-g`, the install belongs to the current project only, and Claude Code loads it after you trust that folder.
 4. Check `claude --version`: play needs 2.1.333 or newer. On an older build the log in step 5 shows `"ui.key" is not an event`. Update with `claude update`, or `npm install -g @anthropic-ai/claude-code@latest`.
-5. Start Claude Code with `claude --debug-file /tmp/claude.log`, then `grep play /tmp/claude.log`: lines ending `/play listed`, `/2048 listed`, `/tetris listed`, `/snake listed`, `/sudoku listed`, `/bounce listed`, `/pong listed` and `/tictactoe listed` mean the commands registered; any other play line says why it did not.
+5. Start Claude Code with `claude --debug-file /tmp/claude.log`, then `grep play /tmp/claude.log`: lines ending `/play listed`, `/2048 listed`, `/tetris listed`, `/snake listed`, `/sudoku listed`, `/bounce listed`, `/pong listed`, `/tictactoe listed` and `/tictacgo listed` mean the commands registered; any other play line says why it did not.
 
 ### Uninstall
 

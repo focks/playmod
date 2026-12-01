@@ -4,6 +4,10 @@ import type { Engine, Mounted } from 'claude-code/testing'
 
 import { BOARD_COLOR, CONFLICT_FG, ENTRY_FG, SELECTED_BG } from '../hooks/sudoku/look'
 
+// Drawing a pane through the engine is slow on a busy machine; the kit's
+// default 5 s limit then fails tests that pass on their own.
+const PANE_TIMEOUT = { timeoutMs: 15_000 }
+
 const pane = (bodyColumns: number) => ({
   plugin: 'play', component: 'Pane', requestId: 'play-sudoku',
   props: { title: 'Sudoku', isFocused: true, bodyColumns, placement: 'dock',
@@ -40,7 +44,7 @@ async function setup($: Engine, on: On, isPlaced = true) {
     (await $.ui.mount({ ...pane(columns), surface })) as unknown as Ui }
 }
 
-test('Sudoku draws 81 cell boxes and no cell buttons, and retains its puzzle', async ($, on) => {
+test('Sudoku draws 81 cell boxes and no cell buttons, and retains its puzzle', PANE_TIMEOUT, async ($, on) => {
   const { result, mount } = await setup($, on)
   expect(result.text).toContain('Sudoku is open')
   for (const surface of SURFACES) {
@@ -56,7 +60,7 @@ test('Sudoku draws 81 cell boxes and no cell buttons, and retains its puzzle', a
   }
 })
 
-test('the board is centered with equal gaps at even and odd pane widths', async ($, on) => {
+test('the board is centered with equal gaps at even and odd pane widths', PANE_TIMEOUT, async ($, on) => {
   const { mount } = await setup($, on)
   for (const surface of SURFACES) {
     for (const columns of [88, 89]) {
@@ -69,7 +73,7 @@ test('the board is centered with equal gaps at even and odd pane widths', async 
   }
 })
 
-test('digit, erase, move and notes buttons change the drawing', async ($, on) => {
+test('digit, erase, move and notes buttons change the drawing', PANE_TIMEOUT, async ($, on) => {
   const { mount } = await setup($, on)
   for (const surface of SURFACES) {
     const ui = await mount(surface)
@@ -95,7 +99,7 @@ test('digit, erase, move and notes buttons change the drawing', async ($, on) =>
   }
 })
 
-test('givens cannot be changed; hints fill, count and reset on a new puzzle', async ($, on) => {
+test('givens cannot be changed; hints fill, count and reset on a new puzzle', PANE_TIMEOUT, async ($, on) => {
   const { mount } = await setup($, on)
   const ui = await mount('desktop')
   const before = await texts(ui)
@@ -118,7 +122,7 @@ test('givens cannot be changed; hints fill, count and reset on a new puzzle', as
   await ui.unmount()
 })
 
-test('a conflicting digit turns red, and finishing the puzzle shows the message', async ($, on) => {
+test('a conflicting digit turns red, and finishing the puzzle shows the message', PANE_TIMEOUT, async ($, on) => {
   const { mount } = await setup($, on)
   const ui = await mount('terminal')
   await ui.press({ key: 'new' })
@@ -141,12 +145,12 @@ test('a conflicting digit turns red, and finishing the puzzle shows the message'
   await ui.unmount()
 })
 
-test('Sudoku reports a pane that cannot be placed', async ($, on) => {
+test('Sudoku reports a pane that cannot be placed', PANE_TIMEOUT, async ($, on) => {
   const { result } = await setup($, on, false)
   expect(result.text).toBe('The Sudoku pane could not be placed on this surface.')
 })
 
-test('Sudoku draws thin lines inside boxes and large digits in a big pane', async ($, on) => {
+test('Sudoku draws thin lines inside boxes and large digits in a big pane', PANE_TIMEOUT, async ($, on) => {
   await setup($, on)
   for (const surface of SURFACES) {
     const ui = (await $.ui.mount({

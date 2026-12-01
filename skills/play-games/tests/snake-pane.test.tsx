@@ -3,6 +3,10 @@ import { expect, mock, test } from 'claude-code/testing'
 import type { Engine, Mounted } from 'claude-code/testing'
 import { COLORS } from '../hooks/snake/game'
 
+// Drawing a pane through the engine is slow on a busy machine; the kit's
+// default 5 s limit then fails tests that pass on their own.
+const PANE_TIMEOUT = { timeoutMs: 15_000 }
+
 const PANE = {
   plugin: 'play', component: 'Pane', requestId: 'play-snake',
   props: { title: 'Snake', isFocused: true, bodyColumns: 60, placement: 'dock',
@@ -32,7 +36,7 @@ async function setup($: Engine, on: On, best = 0, isPlaced = true) {
       (await $.ui.mount({ ...PANE, surface, props: { ...PANE.props, ...props } })) as unknown as Ui }
 }
 
-test('Snake opens on both surfaces with compact board rendering and a stored best', async ($, on) => {
+test('Snake opens on both surfaces with compact board rendering and a stored best', PANE_TIMEOUT, async ($, on) => {
   const { mount, result } = await setup($, on, 120)
   expect(result.text).toContain('Snake is open')
   for (const surface of ['terminal', 'desktop'] as const) {
@@ -46,7 +50,7 @@ test('Snake opens on both surfaces with compact board rendering and a stored bes
   }
 })
 
-test('Snake controls steer, pause blocks movement, and new game preserves the best', async ($, on) => {
+test('Snake controls steer, pause blocks movement, and new game preserves the best', PANE_TIMEOUT, async ($, on) => {
   const { mount, clock } = await setup($, on, 50)
   const ui = await mount('terminal')
   const initial = await board(ui)
@@ -67,7 +71,7 @@ test('Snake controls steer, pause blocks movement, and new game preserves the be
   await ui.unmount()
 })
 
-test('Snake timer moves only while focused and gives a full interval after returning', async ($, on) => {
+test('Snake timer moves only while focused and gives a full interval after returning', PANE_TIMEOUT, async ($, on) => {
   const { clock, focus, mount } = await setup($, on)
   const ui = await mount('terminal')
   const start = await board(ui)
@@ -89,7 +93,7 @@ test('Snake timer moves only while focused and gives a full interval after retur
   await ui.unmount()
 })
 
-test('Snake reopening keeps the game; hitting the wall shows game over', async ($, on) => {
+test('Snake reopening keeps the game; hitting the wall shows game over', PANE_TIMEOUT, async ($, on) => {
   const { clock, mount } = await setup($, on)
   const ui = await mount('terminal')
   await clock.advance(400)
@@ -101,7 +105,7 @@ test('Snake reopening keeps the game; hitting the wall shows game over', async (
   await ui.unmount()
 })
 
-test('Snake reports an unavailable pane and an unfocused status', async ($, on) => {
+test('Snake reports an unavailable pane and an unfocused status', PANE_TIMEOUT, async ($, on) => {
   const { result, mount } = await setup($, on, 0, false)
   expect(result.text).toBe('The Snake pane could not be placed on this surface.')
   const ui = await mount('terminal', { isFocused: false })
@@ -109,7 +113,7 @@ test('Snake reports an unavailable pane and an unfocused status', async ($, on) 
   await ui.unmount()
 })
 
-test('Snake timer stays dormant before opening and stops polling after the pane closes', async ($, on) => {
+test('Snake timer stays dormant before opening and stops polling after the pane closes', PANE_TIMEOUT, async ($, on) => {
   const clock = mock.clock(on, { now: 5_000 })
   let queries = 0
   on('command.register', (_, e) => ({ value: { command: e.name } }))

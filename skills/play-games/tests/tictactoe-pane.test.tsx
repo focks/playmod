@@ -6,6 +6,10 @@ import type { TicTacToe } from '../types'
 import { computerMove, newTicTacToe } from '../hooks/tictactoe/game'
 import { BOARD_COLOR, CURSOR_BG, LINE_BG, O_COLOR, X_COLOR } from '../hooks/tictactoe/look'
 
+// Drawing a pane through the engine is slow on a busy machine; the kit's
+// default 5 s limit then fails tests that pass on their own.
+const PANE_TIMEOUT = { timeoutMs: 15_000 }
+
 const pane = (bodyColumns: number, bodyRows = 30) => ({
   plugin: 'play', component: 'Pane', requestId: 'play-tictactoe',
   props: { title: 'Tic-tac-toe', isFocused: true, bodyColumns, placement: 'dock',
@@ -51,7 +55,7 @@ async function setup($: Engine, on: On, isPlaced = true, stored?: string) {
     (await $.ui.mount({ ...pane(columns, rows), surface })) as unknown as Ui }
 }
 
-test('opens on both surfaces with nine cell boxes, no cell buttons, and the header', async ($, on) => {
+test('opens on both surfaces with nine cell boxes, no cell buttons, and the header', PANE_TIMEOUT, async ($, on) => {
   const { result, mount, aliases } = await setup($, on)
   expect(result.text).toContain('Tic-tac-toe is open')
   expect(aliases).toEqual([['ttt']])
@@ -66,7 +70,7 @@ test('opens on both surfaces with nine cell boxes, no cell buttons, and the head
   }
 })
 
-test('the board is centered with equal gaps at even and odd pane widths', async ($, on) => {
+test('the board is centered with equal gaps at even and odd pane widths', PANE_TIMEOUT, async ($, on) => {
   const { mount } = await setup($, on)
   for (const surface of SURFACES) {
     for (const columns of [88, 89]) {
@@ -81,7 +85,7 @@ test('the board is centered with equal gaps at even and odd pane widths', async 
   }
 })
 
-test('every pane button has a unique hotkey and the keypad and moves are all there', async ($, on) => {
+test('every pane button has a unique hotkey and the keypad and moves are all there', PANE_TIMEOUT, async ($, on) => {
   const { mount } = await setup($, on)
   const ui = await mount('desktop')
   const buttons = await ui.findAll({ type: 'Button' })
@@ -95,7 +99,7 @@ test('every pane button has a unique hotkey and the keypad and moves are all the
   await ui.unmount()
 })
 
-test('pressing a keypad button places X and the computer replies with one O', async ($, on) => {
+test('pressing a keypad button places X and the computer replies with one O', PANE_TIMEOUT, async ($, on) => {
   const { mount } = await setup($, on)
   for (const surface of SURFACES) {
     const ui = await mount(surface, SMALL.columns, SMALL.rows)
@@ -112,7 +116,7 @@ test('pressing a keypad button places X and the computer replies with one O', as
   }
 })
 
-test('large block marks and colors are drawn in a big pane', async ($, on) => {
+test('large block marks and colors are drawn in a big pane', PANE_TIMEOUT, async ($, on) => {
   const { mount } = await setup($, on)
   const ui = await mount('desktop', 88, 60)
   await ui.press({ key: 'new' })
@@ -123,7 +127,7 @@ test('large block marks and colors are drawn in a big pane', async ($, on) => {
   await ui.unmount()
 })
 
-test('arrow buttons move the cursor and place puts a mark there', async ($, on) => {
+test('arrow buttons move the cursor and place puts a mark there', PANE_TIMEOUT, async ($, on) => {
   const { mount } = await setup($, on)
   for (const surface of SURFACES) {
     const ui = await mount(surface, SMALL.columns, SMALL.rows)
@@ -146,7 +150,7 @@ test('arrow buttons move the cursor and place puts a mark there', async ($, on) 
   }
 })
 
-test('level, swap and new buttons change the drawing', async ($, on) => {
+test('level, swap and new buttons change the drawing', PANE_TIMEOUT, async ($, on) => {
   const { mount } = await setup($, on)
   const ui = await mount('desktop', SMALL.columns, SMALL.rows)
   await ui.press({ key: 'new' })
@@ -173,7 +177,7 @@ test('level, swap and new buttons change the drawing', async ($, on) => {
   await ui.unmount()
 })
 
-test('a computer win highlights the line, counts a loss and says so', async ($, on) => {
+test('a computer win highlights the line, counts a loss and says so', PANE_TIMEOUT, async ($, on) => {
   const { mount } = await setup($, on)
   const ui = await mount('terminal', SMALL.columns, SMALL.rows)
   await ui.press({ key: 'new' })
@@ -191,7 +195,7 @@ test('a computer win highlights the line, counts a loss and says so', async ($, 
   await ui.unmount()
 })
 
-test('a draw is reported and counted', async ($, on) => {
+test('a draw is reported and counted', PANE_TIMEOUT, async ($, on) => {
   const { mount } = await setup($, on)
   const ui = await mount('desktop', SMALL.columns, SMALL.rows)
   await ui.press({ key: 'new' })
@@ -206,7 +210,7 @@ test('a draw is reported and counted', async ($, on) => {
   await ui.unmount()
 })
 
-test('the stored tally is shown, and a finished game is saved', async ($, on) => {
+test('the stored tally is shown, and a finished game is saved', PANE_TIMEOUT, async ($, on) => {
   const { mount } = await setup($, on, true, JSON.stringify({ wins: 4, losses: 2, draws: 1 }))
   const ui = await mount('desktop', SMALL.columns, SMALL.rows)
   await ui.press({ key: 'new' })
@@ -216,7 +220,7 @@ test('the stored tally is shown, and a finished game is saved', async ($, on) =>
   await ui.unmount()
 })
 
-test('a broken stored tally falls back to zero', async ($, on) => {
+test('a broken stored tally falls back to zero', PANE_TIMEOUT, async ($, on) => {
   const { mount } = await setup($, on, true, 'not json')
   const ui = await mount('desktop', SMALL.columns, SMALL.rows)
   await ui.press({ key: 'new' })
@@ -224,7 +228,7 @@ test('a broken stored tally falls back to zero', async ($, on) => {
   await ui.unmount()
 })
 
-test('Tic-tac-toe reports a pane that cannot be placed', async ($, on) => {
+test('Tic-tac-toe reports a pane that cannot be placed', PANE_TIMEOUT, async ($, on) => {
   const { result } = await setup($, on, false)
   expect(result.text).toBe('The Tic-tac-toe pane could not be placed on this surface.')
 })
